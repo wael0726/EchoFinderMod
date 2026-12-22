@@ -36,7 +36,7 @@ jobs:
         working-directory: run
         run: |
           ls frames | wc -l
-          CROP="crop=340:340:514:140"
+          CROP="crop=300:300:554:180"
           PAL="split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5"
           ffmpeg -y -loglevel error -framerate 20 -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart clip.mp4
           ffmpeg -y -loglevel error -framerate 20 -i frames/f%04d.png -vf "scale=640:-2:flags=lanczos,$PAL" clip.gif
