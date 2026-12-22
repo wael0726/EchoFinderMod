@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Draws the radar dots on top of the Echo Finder. This is the modern replacement for a BEWLR.
+ * Draws the radar dots and rings on top of the Echo Finder. This is the modern replacement for a BEWLR.
  * <p>
  * How the pieces fit together:
  * <ol>
@@ -32,18 +32,18 @@ import java.util.function.Consumer;
  * </ol>
  * The flat texture is drawn by the game itself, so unlike the 1.21.1 BEWLR nothing here has to draw the base item.
  */
-public class EchoRadarRenderer implements SpecialModelRenderer<List<RadarDial.Dot>> {
+public class EchoRadarRenderer implements SpecialModelRenderer<List<RadarDial.Quad>> {
     /** One texture pixel, in model units (the item is 1 unit wide and 16 pixels wide). */
     private static final float PIXEL = 1.0F / 16.0F;
     /** A flat item is one pixel thick, centred on z = 0.5, so its front face sits at 8.5 pixels. The dots float just above it. */
     private static final float FACE_Z = 8.5F * PIXEL + 0.002F;
 
     /**
-     * Step 1: look at the stack and the player and decide which dots to draw.
+     * Step 1: look at the stack and the player and decide what to draw.
      * The game renders in two phases, so everything {@link #submit} needs has to be captured here.
      */
     @Override
-    public List<RadarDial.Dot> extractArgument(ItemStack stack) {
+    public List<RadarDial.Quad> extractArgument(ItemStack stack) {
         Minecraft minecraft = Minecraft.getInstance();
         EchoPing ping = stack.get(ModDataComponents.ECHO_PING);
         Player player = minecraft.player;
@@ -56,26 +56,21 @@ public class EchoRadarRenderer implements SpecialModelRenderer<List<RadarDial.Do
         return RadarDial.layout(ping, position.x, position.y, position.z, player.getViewYRot(partialTick), age, EchoFinderItem.RANGE);
     }
 
-    /** Step 2: draw them. The origin is the item's corner, so the item's face spans 0..1 on x and y. */
+    /** Step 2: draw it. The origin is the item's corner, so the item's face spans 0..1 on x and y. */
     @Override
-    public void submit(List<RadarDial.Dot> dots, PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, int overlayCoords, boolean hasFoil, int outlineColor) {
-        if (dots == null || dots.isEmpty()) {
+    public void submit(List<RadarDial.Quad> quads, PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, int overlayCoords, boolean hasFoil, int outlineColor) {
+        if (quads == null || quads.isEmpty()) {
             return;
         }
         // debugQuads = plain coloured quads: needs only a position and a colour per corner, blends with alpha
         // and ignores lighting, so the dots glow in the dark.
         collector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
-            for (RadarDial.Dot dot : dots) {
-                float half = dot.size() / 2.0F;
+            for (RadarDial.Quad quad : quads) {
                 // Texture pixels -> model units. Texture y grows downwards, model y grows upwards.
-                float left = (dot.x() - half) * PIXEL;
-                float right = (dot.x() + half) * PIXEL;
-                float top = 1.0F - (dot.y() - half) * PIXEL;
-                float bottom = 1.0F - (dot.y() + half) * PIXEL;
-                buffer.addVertex(pose, left, bottom, FACE_Z).setColor(dot.argb());
-                buffer.addVertex(pose, right, bottom, FACE_Z).setColor(dot.argb());
-                buffer.addVertex(pose, right, top, FACE_Z).setColor(dot.argb());
-                buffer.addVertex(pose, left, top, FACE_Z).setColor(dot.argb());
+                buffer.addVertex(pose, quad.x0() * PIXEL, 1.0F - quad.y0() * PIXEL, FACE_Z).setColor(quad.argb());
+                buffer.addVertex(pose, quad.x1() * PIXEL, 1.0F - quad.y1() * PIXEL, FACE_Z).setColor(quad.argb());
+                buffer.addVertex(pose, quad.x2() * PIXEL, 1.0F - quad.y2() * PIXEL, FACE_Z).setColor(quad.argb());
+                buffer.addVertex(pose, quad.x3() * PIXEL, 1.0F - quad.y3() * PIXEL, FACE_Z).setColor(quad.argb());
             }
         });
     }
@@ -88,7 +83,7 @@ public class EchoRadarRenderer implements SpecialModelRenderer<List<RadarDial.Do
     }
 
     /** The JSON side: {@code "model": {"type": "jolojo500echofinders:echo_radar"}} has no settings, so there is nothing to read. */
-    public record Unbaked() implements SpecialModelRenderer.Unbaked<List<RadarDial.Dot>> {
+    public record Unbaked() implements SpecialModelRenderer.Unbaked<List<RadarDial.Quad>> {
         public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(Unbaked::new);
 
         @Override
@@ -97,7 +92,7 @@ public class EchoRadarRenderer implements SpecialModelRenderer<List<RadarDial.Do
         }
 
         @Override
-        public SpecialModelRenderer<List<RadarDial.Dot>> bake(SpecialModelRenderer.BakingContext context) {
+        public SpecialModelRenderer<List<RadarDial.Quad>> bake(SpecialModelRenderer.BakingContext context) {
             return new EchoRadarRenderer();
         }
     }

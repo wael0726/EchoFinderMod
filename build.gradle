@@ -50,7 +50,7 @@ neoForge {
         client {
             client()
             systemProperty 'echofinders.selftest', 'true'
-            programArguments.addAll '--width', '1280', '--height', '720'
+            programArguments.addAll '--width', '854', '--height', '480'
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }

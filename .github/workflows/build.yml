@@ -7,36 +7,56 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 25
+        uses: actions/setup-java@v4
         with:
           java-version: '25'
           distribution: 'temurin'
-      - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x ./gradlew
-      - name: Build
-        run: ./gradlew build
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
       - name: Install virtual display
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libgles2 mesa-vulkan-drivers libvulkan1 vulkan-tools mesa-utils libopenal1
-      - name: Graphics diagnostics
-        continue-on-error: true
-        run: |
-          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render" sh -c 'glxinfo -B | head -30; echo ---; eglinfo -B 2>&1 | head -40; echo ---; vulkaninfo --summary 2>&1 | tail -30'
-      - name: Launch client and take screenshots
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libgles2 mesa-vulkan-drivers libvulkan1 libopenal1 ffmpeg
+
+      - name: Launch client and record
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
           SDL_VIDEO_FORCE_EGL: "1"
-        run: timeout 600 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render" ./gradlew runClient
+        run: timeout 900 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render" ./gradlew runClient
+
+      - name: Make clip
+        if: always()
+        working-directory: run
+        run: |
+          ls frames | wc -l
+          CROP="crop=340:340:514:140"
+          PAL="split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5"
+          ffmpeg -y -loglevel error -framerate 20 -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart clip.mp4
+          ffmpeg -y -loglevel error -framerate 20 -i frames/f%04d.png -vf "scale=640:-2:flags=lanczos,$PAL" clip.gif
+          ffmpeg -y -loglevel error -framerate 20 -i frames/f%04d.png -vf "$CROP,$PAL" clip_dial.gif
+          ffmpeg -y -loglevel error -i frames/f%04d.png -vf "$CROP,select='between(n\,18\,65)',scale=200:200,tile=8x6" -frames:v 1 sheet_intro.png
+          ffmpeg -y -loglevel error -i frames/f%04d.png -vf "$CROP,select='not(mod(n\,5))',scale=200:200,tile=8x6" -frames:v 1 sheet_all.png
+          cp frames/f0010.png still_before.png
+          cp frames/f0080.png still_after.png
+          ls -la
+
       - name: Upload result
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: selftest
-          retention-days: 3
+          retention-days: 14
           path: |
             run/*.png
+            run/*.mp4
+            run/*.gif
             run/logs/latest.log
             run/crash-reports/
           if-no-files-found: warn

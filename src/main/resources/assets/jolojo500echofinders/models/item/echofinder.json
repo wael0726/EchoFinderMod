@@ -5,9 +5,14 @@
   },
   "display": {
     "firstperson_righthand": {
-      "rotation": [0, -60, 20],
-      "translation": [-0.5, 4.5, 1.13],
-      "scale": [0.72, 0.72, 0.72]
+      "rotation": [-20, -38, -16],
+      "translation": [-0.12, 4.16, 1.12],
+      "scale": [0.42, 0.42, 0.42]
+    },
+    "firstperson_lefthand": {
+      "rotation": [-20, -38, -16],
+      "translation": [-0.12, 4.16, 1.12],
+      "scale": [0.42, 0.42, 0.42]
     }
   }
 }
