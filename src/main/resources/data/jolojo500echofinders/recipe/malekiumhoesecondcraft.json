@@ -11,8 +11,8 @@
   },
   "pattern": [
     "MM",
-    "S",
-    "S"
+    "S ",
+    "S "
   ],
   "result": {
     "id": "jolojo500echofinders:malekiumhoe",
