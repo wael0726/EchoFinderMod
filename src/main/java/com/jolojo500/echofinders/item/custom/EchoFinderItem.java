@@ -11,15 +11,18 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class EchoFinderItem extends Item {
     /** How far (in blocks) a ping reaches. This distance is the rim of the dial. */
@@ -36,45 +39,37 @@ public class EchoFinderItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level instanceof ServerLevel serverLevel) {
             List<BlockPos> targets = EchoScanner.scan(serverLevel, player.blockPosition(), RANGE, MAX_TARGETS,
                     state -> state.is(ModTags.Blocks.ECHO_FINDER_TARGETS));
 
-            // The component is synced to the client, where the item renderer draws it on the dial.
+            // The component is synced to the client, where the special model renderer draws it on the dial.
             stack.set(ModDataComponents.ECHO_PING, new EchoPing(targets, level.getGameTime(), PING_LIFETIME));
 
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME,
                     SoundSource.PLAYERS, 1.0F, targets.isEmpty() ? 0.6F : 1.4F);
-            player.displayClientMessage(targets.isEmpty()
+            player.sendOverlayMessage(targets.isEmpty()
                     ? Component.translatable("message.jolojo500echofinders.echofinder.none", RANGE)
-                    : Component.translatable("message.jolojo500echofinders.echofinder.found", targets.size(), RANGE), true);
-            player.getCooldowns().addCooldown(this, COOLDOWN);
+                    : Component.translatable("message.jolojo500echofinders.echofinder.found", targets.size(), RANGE));
+            player.getCooldowns().addCooldown(stack, COOLDOWN);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
         // Drop the ping once it has faded so the stack does not carry stale positions around.
-        if (!level.isClientSide()) {
-            EchoPing ping = stack.get(ModDataComponents.ECHO_PING);
-            if (ping != null && ping.isExpired(level.getGameTime())) {
-                stack.remove(ModDataComponents.ECHO_PING);
-            }
+        EchoPing ping = stack.get(ModDataComponents.ECHO_PING);
+        if (ping != null && ping.isExpired(level.getGameTime())) {
+            stack.remove(ModDataComponents.ECHO_PING);
         }
     }
 
     @Override
-    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
-        // A ping changes the stack's components; without this the hand would dip as if a new item was equipped.
-        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("item.jolojo500echofinders.echofinder.tooltip").withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(Component.translatable("item.jolojo500echofinders.echofinder.tooltip.legend").withStyle(ChatFormatting.DARK_GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
+        tooltipAdder.accept(Component.translatable("item.jolojo500echofinders.echofinder.tooltip").withStyle(ChatFormatting.GRAY));
+        tooltipAdder.accept(Component.translatable("item.jolojo500echofinders.echofinder.tooltip.legend").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

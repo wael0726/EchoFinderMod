@@ -1,15 +1,12 @@
 {
-  "type" : "minecraft:blasting",
-  "category" : "misc",
-  "coocktingtime" : 100,
-  "experience" : 0.25,
-  "group" : "malekium",
-  "ingredient" : {
-      "item" : "jolojo500echofinders:malekium"
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "experience": 0.25,
+  "group": "malekium",
+  "ingredient": "jolojo500echofinders:malekium",
+  "result": {
+    "count": 1,
+    "id": "jolojo500echofinders:ingot"
   },
-
-  "result" : {
-    "count" : 1,
-    "id" : "jolojo500echofinders:ingot"
-  }
+  "cookingtime": 100
 }

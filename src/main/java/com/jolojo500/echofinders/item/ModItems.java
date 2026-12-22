@@ -3,7 +3,9 @@ package com.jolojo500.echofinders.item;
 import com.jolojo500.echofinders.EchoFindersMod;
 import com.jolojo500.echofinders.item.custom.EchoFinderItem;
 import com.jolojo500.echofinders.item.custom.HammerItem;
-import net.minecraft.world.item.*;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -18,51 +20,42 @@ public class ModItems {
         ITEMS.register(eventBus);
     }
 
-    public static final DeferredItem<Item> MALEKIUM = ITEMS.register("malekium", ()->new Item(new Item.Properties()));
-    public static final DeferredItem<Item> MALEKIUMINGOT = ITEMS.register("ingot", ()->new Item(new Item.Properties()));
+    public static final DeferredItem<Item> MALEKIUM = ITEMS.registerSimpleItem("malekium");
+    public static final DeferredItem<Item> MALEKIUMINGOT = ITEMS.registerSimpleItem("ingot");
 
-    public static final DeferredItem<SwordItem> MALEKIUM_SWORD = ITEMS.register("malekiumsword",
-            () -> new SwordItem(ModToolTiers.MALEKIUM, new Item.Properties()
-                    .attributes(SwordItem.createAttributes(ModToolTiers.MALEKIUM, 3.5f, -2.4f))));
+    // Since 1.21.5 tools and armor are plain Items: the sword/pickaxe/... behaviour is set through the properties.
+    public static final DeferredItem<Item> MALEKIUM_SWORD = ITEMS.registerItem("malekiumsword",
+            props -> new Item(props.sword(ModToolTiers.MALEKIUM, 3.5f, -2.4f)));
 
-    public static final DeferredItem<PickaxeItem> MALEKIUM_PICKAXE = ITEMS.register("malekiumpickaxe",
-            () -> new PickaxeItem(ModToolTiers.MALEKIUM, new Item.Properties()
-                    .attributes(PickaxeItem.createAttributes(ModToolTiers.MALEKIUM, 1.5f, -2.8f))));
+    public static final DeferredItem<Item> MALEKIUM_PICKAXE = ITEMS.registerItem("malekiumpickaxe",
+            props -> new Item(props.pickaxe(ModToolTiers.MALEKIUM, 1.5f, -2.8f)));
 
-    public static final DeferredItem<ShovelItem> MALEKIUM_SHOVEL = ITEMS.register("malekiumshovel",
-            () -> new ShovelItem(ModToolTiers.MALEKIUM, new Item.Properties()
-                    .attributes(ShovelItem.createAttributes(ModToolTiers.MALEKIUM, 2f, -3.0f))));
+    public static final DeferredItem<Item> MALEKIUM_SHOVEL = ITEMS.registerItem("malekiumshovel",
+            props -> new Item(props.shovel(ModToolTiers.MALEKIUM, 2f, -3.0f)));
 
-    public static final DeferredItem<AxeItem> MALEKIUM_AXE = ITEMS.register("malekiumaxe",
-            () -> new AxeItem(ModToolTiers.MALEKIUM, new Item.Properties()
-                    .attributes(AxeItem.createAttributes(ModToolTiers.MALEKIUM, 5, -3f))));
+    public static final DeferredItem<Item> MALEKIUM_AXE = ITEMS.registerItem("malekiumaxe",
+            props -> new Item(props.axe(ModToolTiers.MALEKIUM, 5, -3f)));
 
-    public static final DeferredItem<HoeItem> MALEKIUM_HOE = ITEMS.register("malekiumhoe",
-            () -> new HoeItem(ModToolTiers.MALEKIUM, new Item.Properties()
-                    .attributes(HoeItem.createAttributes(ModToolTiers.MALEKIUM, -3.0f, 0))));
+    public static final DeferredItem<Item> MALEKIUM_HOE = ITEMS.registerItem("malekiumhoe",
+            props -> new Item(props.hoe(ModToolTiers.MALEKIUM, -3.0f, 0)));
 
-    public static final DeferredItem<ArmorItem> MALEKIUM_HELMET = ITEMS.register("malekiumhelmet",
-            () -> new ArmorItem(ModArmorMaterials.MALEKIUM_ARMOR_MATERIAL, ArmorItem.Type.HELMET,
-                    new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(34))));
+    public static final DeferredItem<Item> MALEKIUM_HELMET = ITEMS.registerItem("malekiumhelmet",
+            props -> new Item(props.humanoidArmor(ModArmorMaterials.MALEKIUM_ARMOR_MATERIAL, ArmorType.HELMET)));
 
-    public static final DeferredItem<ArmorItem> MALEKIUM_CHESTPLATE = ITEMS.register("malekiumchestplate",
-            () -> new ArmorItem(ModArmorMaterials.MALEKIUM_ARMOR_MATERIAL, ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(34))));
+    public static final DeferredItem<Item> MALEKIUM_CHESTPLATE = ITEMS.registerItem("malekiumchestplate",
+            props -> new Item(props.humanoidArmor(ModArmorMaterials.MALEKIUM_ARMOR_MATERIAL, ArmorType.CHESTPLATE)));
 
-    public static final DeferredItem<ArmorItem> MALEKIUM_LEGGINGS = ITEMS.register("malekiumleggings",
-            () -> new ArmorItem(ModArmorMaterials.MALEKIUM_ARMOR_MATERIAL, ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(34))));
+    public static final DeferredItem<Item> MALEKIUM_LEGGINGS = ITEMS.registerItem("malekiumleggings",
+            props -> new Item(props.humanoidArmor(ModArmorMaterials.MALEKIUM_ARMOR_MATERIAL, ArmorType.LEGGINGS)));
 
-    public static final DeferredItem<ArmorItem> MALEKIUM_BOOTS = ITEMS.register("malekiumboots",
-            () -> new ArmorItem(ModArmorMaterials.MALEKIUM_ARMOR_MATERIAL, ArmorItem.Type.BOOTS,
-                    new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(34))));
+    public static final DeferredItem<Item> MALEKIUM_BOOTS = ITEMS.registerItem("malekiumboots",
+            props -> new Item(props.humanoidArmor(ModArmorMaterials.MALEKIUM_ARMOR_MATERIAL, ArmorType.BOOTS)));
 
-    public static final DeferredItem<HammerItem> MALEKIUM_HAMMER = ITEMS.register("malekiumhammer",
-            () -> new HammerItem(ModToolTiers.MALEKIUM, new Item.Properties()
-                    .attributes(HammerItem.createAttributes(ModToolTiers.MALEKIUM, 7F, -3.5f))));
+    // tool(material, blocks it mines, attack damage, attack speed, seconds it disables a shield for)
+    public static final DeferredItem<HammerItem> MALEKIUM_HAMMER = ITEMS.registerItem("malekiumhammer",
+            props -> new HammerItem(props.tool(ModToolTiers.MALEKIUM, BlockTags.MINEABLE_WITH_PICKAXE, 7F, -3.5f, 0F)));
 
     public static final DeferredItem<EchoFinderItem> ECHO_FINDER = ITEMS.registerItem("echofinder", EchoFinderItem::new,
-            new Item.Properties().stacksTo(1)
-            ); //need to double check
+            props -> props.stacksTo(1));
 
 }

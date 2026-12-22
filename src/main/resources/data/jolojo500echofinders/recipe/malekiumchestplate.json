@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "armor",
   "key": {
-    "I": {
-      "item": "jolojo500echofinders:ingot"
-    }
+    "I": "jolojo500echofinders:ingot"
   },
   "pattern": [
     "I I",

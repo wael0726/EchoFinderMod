@@ -1,37 +1,18 @@
 package com.jolojo500.echofinders.client;
 
 import com.jolojo500.echofinders.EchoFindersMod;
-import com.jolojo500.echofinders.item.ModItems;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 
 /** Client-only setup. Nothing outside the {@code client} package may reference these classes: a dedicated server has no renderer. */
-@EventBusSubscriber(modid = EchoFindersMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = EchoFindersMod.MODID, value = Dist.CLIENT)
 public class ClientEvents {
     @SubscribeEvent
-    public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(new IClientItemExtensions() {
-            private EchoFinderRenderer renderer;
-
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                // Created on first use: the game's render dispatchers do not exist yet when this event fires.
-                if (renderer == null) {
-                    renderer = new EchoFinderRenderer();
-                }
-                return renderer;
-            }
-        }, ModItems.ECHO_FINDER.get());
-    }
-
-    @SubscribeEvent
-    public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
-        // No item or block points at this model, so the game would not load it on its own.
-        event.register(EchoFinderRenderer.BASE_MODEL);
+    public static void registerSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
+        // The name used as "type" in assets/jolojo500echofinders/items/echofinder.json
+        event.register(Identifier.fromNamespaceAndPath(EchoFindersMod.MODID, "echo_radar"), EchoRadarRenderer.Unbaked.MAP_CODEC);
     }
 }

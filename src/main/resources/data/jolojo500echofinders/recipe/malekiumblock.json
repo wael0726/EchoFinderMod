@@ -1,19 +1,16 @@
 {
-  "type" : "minecraft:crafting_shaped",
-  "category" : "misc",
-  "key" : {
-    "M": {
-      "item" : "jolojo500echofinders:ingot"
-    }
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "jolojo500echofinders:ingot"
   },
-  "pattern" : [
+  "pattern": [
     "MMM",
     "MMM",
     "MMM"
   ],
-
-  "result" : {
-    "count" : 1,
-    "id" : "jolojo500echofinders:malekiumblock"
+  "result": {
+    "count": 1,
+    "id": "jolojo500echofinders:malekiumblock"
   }
 }

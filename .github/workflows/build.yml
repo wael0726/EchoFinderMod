@@ -28,24 +28,9 @@ jobs:
             echo "======== $c"
             javap -protected -cp "$CP" "$c" 2>&1 || true
           done < probe-classes.txt > api.txt
-          echo "======== BYTECODE SpecialModelWrapper" >> api.txt
-          javap -c -p -cp "$CP" net.minecraft.client.renderer.item.SpecialModelWrapper >> api.txt 2>&1 || true
-          echo "======== BYTECODE LayerRenderState" >> api.txt
-          javap -c -p -cp "$CP" 'net.minecraft.client.renderer.item.ItemStackRenderState$LayerRenderState' >> api.txt 2>&1 || true
+          echo "======== BYTECODE GuiRenderer" >> api.txt
+          javap -c -p -cp "$CP" net.minecraft.client.gui.render.GuiRenderer >> api.txt 2>&1 || true
           : > data.txt
-          for j in $(find build ~/.gradle/caches -name '*.jar' | grep -iE 'minecraft|neoforge|client'); do
-            if unzip -Z1 "$j" 2>/dev/null | grep -q '^data/minecraft/worldgen/placed_feature/ore_iron_upper.json$'; then
-              echo "JAR $j" >> data.txt
-              unzip -Z1 "$j" | grep -E '^data/minecraft/worldgen/[a-z_]+/$|^data/minecraft/worldgen/[a-z_]+/ore_(iron|diamond)[a-z_]*\.json$|^data/minecraft/(recipe|loot_table/blocks|tags/block|tags/item)/(iron_pickaxe|iron_ore|needs_iron_tool|iron_tool_materials|iron_ingot_from_smelting_iron_ore|repairs_iron_armor)[a-z_]*\.json$|^assets/minecraft/(items|equipment)/(compass|iron|iron_helmet|trident|shield)\.json$' >> data.txt
-              for f in data/minecraft/worldgen/placed_feature/ore_iron_upper.json data/minecraft/worldgen/configured_feature/ore_iron.json data/minecraft/worldgen/feature/ore_iron.json data/minecraft/recipe/iron_pickaxe.json data/minecraft/recipe/iron_ingot_from_smelting_iron_ore.json data/minecraft/loot_table/blocks/iron_ore.json assets/minecraft/items/trident.json assets/minecraft/items/iron_helmet.json assets/minecraft/equipment/iron.json data/minecraft/tags/item/iron_tool_materials.json; do
-                echo "FILE $f" >> data.txt
-                unzip -p "$j" "$f" >> data.txt 2>/dev/null || echo "(missing)" >> data.txt
-                echo >> data.txt
-              done
-              break
-            fi
-          done
-          for j in $(grep -E 'net\.neoforged' jars.txt); do unzip -Z1 "$j" | grep -E 'data/.*/(biome_modifier|worldgen)/' | head -20 >> data.txt || true; done
           wc -l api.txt classlist.txt data.txt
       - uses: actions/upload-artifact@v4
         if: always()
