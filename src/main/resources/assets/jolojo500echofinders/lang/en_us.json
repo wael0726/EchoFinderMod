@@ -15,6 +15,10 @@
   "item.jolojo500echofinders.malekiumboots": "Malekium Boots",
 
   "item.jolojo500echofinders.echofinder": "Echo Finder",
+  "item.jolojo500echofinders.echofinder.tooltip": "Right-click to send an echo that reveals nearby Malekium ore",
+  "item.jolojo500echofinders.echofinder.tooltip.legend": "White: your level, yellow: above, orange: below",
+  "message.jolojo500echofinders.echofinder.found": "Echo: %s ore found within %s blocks",
+  "message.jolojo500echofinders.echofinder.none": "No echo within %s blocks",
 
 
   "block.jolojo500echofinders.malekiumblock": "Malekium Block",

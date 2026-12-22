@@ -12,6 +12,8 @@ public class ModTags {
     public static class Blocks {
         public static final TagKey<Block> NEEDS_MALEKIUM_TOOL = createTag("needs_malekium_tool");
         public static final TagKey<Block> INCORRECT_FOR_MALEKIUM_TOOL = createTag("incorrect_for_malekium_tool");
+        /** Blocks an Echo Finder ping reveals. Defined in data/jolojo500echofinders/tags/block/echo_finder_targets.json. */
+        public static final TagKey<Block> ECHO_FINDER_TARGETS = createTag("echo_finder_targets");
         private static TagKey<Block> createTag(String name) {
             return BlockTags.create(ResourceLocation.fromNamespaceAndPath(EchoFindersMod.MODID, name));
         }

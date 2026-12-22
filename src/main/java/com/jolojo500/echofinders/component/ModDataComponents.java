@@ -1,8 +1,6 @@
 package com.jolojo500.echofinders.component;
 
 import com.jolojo500.echofinders.EchoFindersMod;
-import com.mojang.datafixers.util.Pair;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -18,6 +16,7 @@ public class ModDataComponents {
         return DATA_COMPONENT_TYPES.register(name, ()->builderOperator.apply(DataComponentType.builder()).build());
     }
 
-    public static final DeferredHolder<DataComponentType<?>,DataComponentType<BlockPos>> COORDINATES = register("findernearestobject",
-            builder -> builder.persistent(BlockPos.CODEC));
+    // Saved with the stack (persistent) and sent to the client (networkSynchronized) so the dial can draw it.
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EchoPing>> ECHO_PING = register("echo_ping",
+            builder -> builder.persistent(EchoPing.CODEC).networkSynchronized(EchoPing.STREAM_CODEC));
 }

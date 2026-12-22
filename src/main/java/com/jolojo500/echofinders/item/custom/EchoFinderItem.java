@@ -1,56 +1,80 @@
 package com.jolojo500.echofinders.item.custom;
 
-import com.jolojo500.echofinders.block.ModBlocks;
+import com.jolojo500.echofinders.component.EchoPing;
 import com.jolojo500.echofinders.component.ModDataComponents;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.jolojo500.echofinders.radar.EchoScanner;
+import com.jolojo500.echofinders.util.ModTags;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
+
 public class EchoFinderItem extends Item {
+    /** How far (in blocks) a ping reaches. This distance is the rim of the dial. */
+    public static final int RANGE = 40;
+    /** Most dots a single ping can put on the dial. */
+    public static final int MAX_TARGETS = 32;
+    /** How long (in ticks) a ping stays on the dial. */
+    public static final int PING_LIFETIME = 200;
+    /** Ticks before the finder can ping again. */
+    public static final int COOLDOWN = 40;
+
     public EchoFinderItem(Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext context) {
-        Level level = context.getLevel();
-        var pos = context.getClickedPos();
-        if(!level.isClientSide()){
-            BlockPos nearestOre = findNearestMalekiumOre(level, pos);
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (level instanceof ServerLevel serverLevel) {
+            List<BlockPos> targets = EchoScanner.scan(serverLevel, player.blockPosition(), RANGE, MAX_TARGETS,
+                    state -> state.is(ModTags.Blocks.ECHO_FINDER_TARGETS));
 
-            if(nearestOre != null){
-                context.getItemInHand().set(ModDataComponents.COORDINATES,nearestOre);
-                //some render here ? or a trigger gets set off?
-            }
+            // The component is synced to the client, where the item renderer draws it on the dial.
+            stack.set(ModDataComponents.ECHO_PING, new EchoPing(targets, level.getGameTime(), PING_LIFETIME));
+
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME,
+                    SoundSource.PLAYERS, 1.0F, targets.isEmpty() ? 0.6F : 1.4F);
+            player.displayClientMessage(targets.isEmpty()
+                    ? Component.translatable("message.jolojo500echofinders.echofinder.none", RANGE)
+                    : Component.translatable("message.jolojo500echofinders.echofinder.found", targets.size(), RANGE), true);
+            player.getCooldowns().addCooldown(this, COOLDOWN);
         }
-
-        return super.useOn(context);
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
-
-    private BlockPos findNearestMalekiumOre(Level level, BlockPos origin) {
-        int searchRadius = 40;
-        BlockPos nearestOre = null;
-        double shortestDistance = Double.MAX_VALUE; //Could be replaced with 40?
-
-        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-searchRadius, -searchRadius, -searchRadius), origin.offset(searchRadius, searchRadius, searchRadius))) {
-            if (level.getBlockState(pos).is(ModBlocks.MALEKIUM_ORE_BLOCK.get())) {
-                double distance = origin.distSqr(pos);
-                if (distance < shortestDistance) {
-                    shortestDistance = distance;
-                    nearestOre = pos.immutable();
-                }
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+        // Drop the ping once it has faded so the stack does not carry stale positions around.
+        if (!level.isClientSide()) {
+            EchoPing ping = stack.get(ModDataComponents.ECHO_PING);
+            if (ping != null && ping.isExpired(level.getGameTime())) {
+                stack.remove(ModDataComponents.ECHO_PING);
             }
         }
-
-        return nearestOre;
     }
 
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        // A ping changes the stack's components; without this the hand would dip as if a new item was equipped.
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
+    }
 
-    // check implementations etc in vanilla code to get it
-    // maybe also check cake to see dynamic rendering
-    //BlockEntityWithoutLevelRenderer
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        tooltipComponents.add(Component.translatable("item.jolojo500echofinders.echofinder.tooltip").withStyle(ChatFormatting.GRAY));
+        tooltipComponents.add(Component.translatable("item.jolojo500echofinders.echofinder.tooltip.legend").withStyle(ChatFormatting.DARK_GRAY));
+    }
 }
