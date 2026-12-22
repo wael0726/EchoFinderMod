@@ -58,6 +58,14 @@ public class EchoFinderRenderer extends BlockEntityWithoutLevelRenderer {
         poseStack.translate(0.5F, 0.5F, 0.5F);
         minecraft.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, poseStack, bufferSource, packedLight, packedOverlay, base);
         poseStack.popPose();
+        // The game collects the item's quads and normally draws them after everything else in the batch, so the
+        // radar would end up on screen first, and its see-through parts (rings, fading dots) would be blended with
+        // the world behind the item instead of with the item's face. Drawing the item now fixes the order.
+        if (bufferSource instanceof MultiBufferSource.BufferSource batched) {
+            for (RenderType type : base.getRenderTypes(stack, true)) {
+                batched.endBatch(type);
+            }
+        }
 
         // 2. The radar.
         EchoPing ping = stack.get(ModDataComponents.ECHO_PING);
