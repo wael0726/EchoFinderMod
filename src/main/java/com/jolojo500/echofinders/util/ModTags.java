@@ -1,7 +1,7 @@
 package com.jolojo500.echofinders.util;
 
 import com.jolojo500.echofinders.EchoFindersMod;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -15,13 +15,15 @@ public class ModTags {
         /** Blocks an Echo Finder ping reveals. Defined in data/jolojo500echofinders/tags/block/echo_finder_targets.json. */
         public static final TagKey<Block> ECHO_FINDER_TARGETS = createTag("echo_finder_targets");
         private static TagKey<Block> createTag(String name) {
-            return BlockTags.create(ResourceLocation.fromNamespaceAndPath(EchoFindersMod.MODID, name));
+            return BlockTags.create(Identifier.fromNamespaceAndPath(EchoFindersMod.MODID, name));
         }
     }
 
     public static class Items {
+        /** Items that repair Malekium tools and armor. Defined in data/jolojo500echofinders/tags/item/malekium_tool_materials.json. */
+        public static final TagKey<Item> MALEKIUM_TOOL_MATERIALS = createTag("malekium_tool_materials");
         private static TagKey<Item> createTag(String name) {
-            return ItemTags.create(ResourceLocation.fromNamespaceAndPath(EchoFindersMod.MODID, name));
+            return ItemTags.create(Identifier.fromNamespaceAndPath(EchoFindersMod.MODID, name));
         }
     }
 }

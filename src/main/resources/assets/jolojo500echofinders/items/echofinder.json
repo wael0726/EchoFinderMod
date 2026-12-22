@@ -1,0 +1,18 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "jolojo500echofinders:item/echofinder"
+      },
+      {
+        "type": "minecraft:special",
+        "base": "jolojo500echofinders:item/echofinder",
+        "model": {
+          "type": "jolojo500echofinders:echo_radar"
+        }
+      }
+    ]
+  }
+}

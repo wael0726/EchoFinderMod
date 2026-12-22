@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "jolojo500echofinders:malekium"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "jolojo500echofinders:malekium"
+      }
+    ]
+  }
+}

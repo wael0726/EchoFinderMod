@@ -3,8 +3,6 @@ package com.jolojo500.echofinders.block;
 import com.jolojo500.echofinders.EchoFindersMod;
 import com.jolojo500.echofinders.item.ModItems;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -13,33 +11,31 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.function.Supplier;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 public class ModBlocks {
     public static DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(EchoFindersMod.MODID);
 
     public static final DeferredBlock<Block> MALEKIUM_ORE_BLOCK = registerBlock("oreblock",
-            () -> new DropExperienceBlock(UniformInt.of(2,4),
-                    BlockBehaviour.Properties.of().strength(3f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+            props -> new DropExperienceBlock(UniformInt.of(2,4), props),
+            props -> props.strength(3f).requiresCorrectToolForDrops().sound(SoundType.STONE));
 
     public static final DeferredBlock<Block> MALEKIUM_DEEPSLATE_BLOCK = registerBlock("deepslatemalekium",
-            () -> new DropExperienceBlock(UniformInt.of(3,6),
-                    BlockBehaviour.Properties.of().strength(4f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+            props -> new DropExperienceBlock(UniformInt.of(3,6), props),
+            props -> props.strength(4f).requiresCorrectToolForDrops().sound(SoundType.STONE));
 
     public static final DeferredBlock<Block> MALEKIUM_BLOCK = registerBlock("malekiumblock",
-            () -> new Block(BlockBehaviour.Properties.of()
-                    .strength(4f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST)));
+            Block::new,
+            props -> props.strength(4f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST));
 
 
-    private static <T extends Block> DeferredBlock<T> registerBlock(String name, Supplier<T> block) {
-        DeferredBlock<T> toReturn = BLOCKS.register(name, block);
-        registerBlockItem(name, toReturn);
+    // The block (and its item) must know its own id when it is created, so the properties are handed in by the register.
+    private static DeferredBlock<Block> registerBlock(String name, Function<BlockBehaviour.Properties, Block> factory,
+                                                      UnaryOperator<BlockBehaviour.Properties> properties) {
+        DeferredBlock<Block> toReturn = BLOCKS.registerBlock(name, factory, properties);
+        ModItems.ITEMS.registerSimpleBlockItem(name, toReturn);
         return toReturn;
-    }
-
-
-    private static <T extends Block> void registerBlockItem(String name, DeferredBlock<T> block){
-        ModItems.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
     }
 
     public static void register(IEventBus eventBus) {
