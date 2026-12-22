@@ -25,10 +25,12 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -51,6 +53,7 @@ public class RenderSelfTest {
     private static int state;
     private static int ticks;
     private static int frame;
+    private static volatile boolean recording;
 
     @SubscribeEvent
     public static void onScreenRender(ScreenEvent.Render.Post event) {
@@ -66,6 +69,13 @@ public class RenderSelfTest {
             minecraft.createWorldOpenFlows().createFreshLevel("selftest",
                     new LevelSettings("selftest", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
                     new WorldOptions(12345L, false, false), WorldPresets::createNormalWorldDimensions, minecraft.screen);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFrame(RenderFrameEvent.Post event) {
+        if (recording) {
+            write(Minecraft.getInstance().gameDirectory.toPath().resolve("frames").resolve(String.format("f%05d.png", frame++)));
         }
     }
 
@@ -107,10 +117,19 @@ public class RenderSelfTest {
         if (ticks >= TURN_FROM && ticks < TURN_TO) {
             minecraft.player.setYRot(minecraft.player.getYRot() + 90.0F / (TURN_TO - TURN_FROM));
         }
-        if (ticks >= RECORD_FROM && ticks < RECORD_TO) {
-            Path frames = minecraft.gameDirectory.toPath().resolve("frames");
-            Files.createDirectories(frames);
-            write(frames.resolve(String.format("f%04d.png", frame++)));
+        // Slow the game down while recording: the software renderer is slow, and this gets more frames per tick.
+        if (ticks == RECORD_FROM - 20) {
+            server.execute(() -> server.tickRateManager().setTickRate(5.0F));
+        }
+        if (ticks == RECORD_FROM) {
+            Files.createDirectories(minecraft.gameDirectory.toPath().resolve("frames"));
+            recording = true;
+        }
+        if (ticks == RECORD_TO) {
+            recording = false;
+            Files.writeString(minecraft.gameDirectory.toPath().resolve("fps.txt"),
+                    String.format(Locale.ROOT, "%.3f", frame * 20.0 / (RECORD_TO - RECORD_FROM)));
+            server.execute(() -> server.tickRateManager().setTickRate(20.0F));
         }
         if (ticks == LEFT_SETUP) {
             server.execute(() -> {

@@ -34,16 +34,17 @@ jobs:
         if: always()
         working-directory: run
         run: |
-          ls frames | wc -l
+          FPS=$(cat fps.txt)
+          echo "$(ls frames | wc -l) frames, $FPS per second of game time"
           CROP="crop=300:300:554:180"
           PAL="split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5"
-          ffmpeg -y -loglevel error -framerate 20 -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart clip.mp4
-          ffmpeg -y -loglevel error -framerate 20 -i frames/f%04d.png -vf "scale=640:-2:flags=lanczos,$PAL" clip.gif
-          ffmpeg -y -loglevel error -framerate 20 -i frames/f%04d.png -vf "$CROP,$PAL" clip_dial.gif
-          ffmpeg -y -loglevel error -i frames/f%04d.png -vf "$CROP,select='between(n\,18\,65)',scale=200:200,tile=8x6" -frames:v 1 sheet_intro.png
-          ffmpeg -y -loglevel error -i frames/f%04d.png -vf "$CROP,select='not(mod(n\,5))',scale=200:200,tile=8x6" -frames:v 1 sheet_all.png
-          cp frames/f0010.png still_before.png
-          cp frames/f0080.png still_after.png
+          ffmpeg -y -loglevel error -framerate "$FPS" -i frames/f%05d.png -r 30 -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart clip.mp4
+          ffmpeg -y -loglevel error -i clip.mp4 -vf "fps=25,scale=640:-2:flags=lanczos,$PAL" clip.gif
+          ffmpeg -y -loglevel error -i clip.mp4 -vf "fps=25,$CROP,$PAL" clip_dial.gif
+          ffmpeg -y -loglevel error -i clip.mp4 -vf "$CROP,select='between(n\,27\,74)',scale=200:200,tile=8x6" -frames:v 1 sheet_intro.png
+          ffmpeg -y -loglevel error -i clip.mp4 -vf "$CROP,select='not(mod(n\,7))',scale=200:200,tile=8x7" -frames:v 1 sheet_all.png
+          ffmpeg -y -loglevel error -ss 4 -i clip.mp4 -frames:v 1 still_after.png
+          rm -rf frames
           ls -la
 
       - name: Upload result

@@ -14,7 +14,7 @@ import java.util.List;
  * Dial coordinates are the pixels of the 16x16 item texture: x grows to the right, y grows downwards.
  * The top of the dial is whatever the player is looking at.
  * <p>
- * A ping plays out in three parts:
+ * A ping plays out in three parts, after a short wait ({@link #START_DELAY}):
  * <ol>
  *   <li>the echo leaves the centre as an expanding ring and reaches the rim after {@link #SWEEP_TICKS};</li>
  *   <li>each target it passes answers with rings that close in on it, and the dot settles when they land;</li>
@@ -30,6 +30,8 @@ public final class RadarDial {
     /** Nothing is drawn further than this from the centre, so rings do not spill onto the item's frame. */
     private static final float FACE_RADIUS = RADIUS + 0.6F;
 
+    /** Ticks before anything shows. Using an item makes the hand dip for a moment; the echo waits until it is back up. */
+    private static final float START_DELAY = 4.0F;
     /** Ticks the echo takes to travel from the centre to the edge of the dial. */
     private static final float SWEEP_TICKS = 12.0F;
     /** Ticks over which everything fades out at the end of a ping. */
@@ -75,11 +77,12 @@ public final class RadarDial {
     public static List<Quad> layout(EchoPing ping, double playerX, double playerY, double playerZ, float yawDegrees, float age, double range) {
         List<Quad> rings = new ArrayList<>();
         List<Quad> dots = new ArrayList<>();
-        if (age < 0 || age >= ping.lifetime()) {
+        float elapsed = age - START_DELAY;
+        if (elapsed < 0 || age >= ping.lifetime()) {
             return rings;
         }
         float fade = Math.min(1.0F, (ping.lifetime() - age) / FADE_TICKS);
-        float sweep = age / SWEEP_TICKS;
+        float sweep = elapsed / SWEEP_TICKS;
 
         // The echo itself, travelling outwards and thinning out as it goes.
         if (sweep < 1.0F) {
@@ -114,7 +117,7 @@ public final class RadarDial {
             float x = CENTER_X + (float) right * RADIUS;
             float y = CENTER_Y - (float) forward * RADIUS;
             int color = dy > LEVEL_BAND ? COLOR_ABOVE : dy < -LEVEL_BAND ? COLOR_BELOW : COLOR_LEVEL;
-            float sinceHit = age - (float) Math.min(distance, 1.0) * SWEEP_TICKS;
+            float sinceHit = elapsed - (float) Math.min(distance, 1.0) * SWEEP_TICKS;
 
             // Rings closing in on the target, one after the other, brighter as they get closer.
             for (int i = 0; i < RIPPLE_RINGS; i++) {
@@ -142,7 +145,7 @@ public final class RadarDial {
         }
 
         // The player, in the middle, pulsing while the ping is alive.
-        float pulse = 0.7F + 0.3F * (float) Math.sin(age * 0.35F);
+        float pulse = 0.7F + 0.3F * (float) Math.sin(elapsed * 0.35F);
         square(dots, CENTER_X, CENTER_Y, 1.0F, withAlpha(COLOR_PLAYER, fade * pulse));
 
         rings.addAll(dots);

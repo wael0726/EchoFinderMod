@@ -57,7 +57,9 @@ public class EchoFinderItem extends Item {
                     : Component.translatable("message.jolojo500echofinders.echofinder.found", targets.size(), RANGE), true);
             player.getCooldowns().addCooldown(this, COOLDOWN);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        // consume = "the item did something" without the arm swing. The swing tips the dial away from the player,
+        // which would hide the start of the echo.
+        return InteractionResultHolder.consume(stack);
     }
 
     @Override
