@@ -17,11 +17,18 @@ jobs:
       - name: Build
         run: ./gradlew build
       - name: Install virtual display
-        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libgles2 mesa-vulkan-drivers libvulkan1 vulkan-tools mesa-utils libopenal1
+      - name: Graphics diagnostics
+        continue-on-error: true
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render" sh -c 'glxinfo -B | head -30; echo ---; eglinfo -B 2>&1 | head -40; echo ---; vulkaninfo --summary 2>&1 | tail -30'
       - name: Launch client and take screenshots
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
-        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient
+          SDL_VIDEO_FORCE_EGL: "1"
+        run: timeout 600 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render" ./gradlew runClient
       - name: Upload result
         if: always()
         uses: actions/upload-artifact@v4
