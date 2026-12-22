@@ -63,7 +63,7 @@ public class RenderSelfTest {
                 Object tutorial = minecraft.getTutorial();
                 tutorial.getClass().getMethod("setStep", TutorialSteps.class).invoke(tutorial, TutorialSteps.NONE);
             } catch (ReflectiveOperationException e) {
-                EchoFindersMod.LOGGER.warn("selftest: could not switch the tutorial off", e);
+                System.err.println("selftest: could not switch the tutorial off: " + e);
             }
             state = 1;
             minecraft.createWorldOpenFlows().createFreshLevel("selftest",
