@@ -1,9 +1,9 @@
-name: API probe
+name: Render check
 
 on: [push]
 
 jobs:
-  probe:
+  render:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -14,32 +14,22 @@ jobs:
           distribution: 'temurin'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew
-      - name: Compile (errors are expected while porting)
-        run: ./gradlew compileJava --continue 2>&1 | tee compile.txt || true
-      - name: Dump signatures
-        run: |
-          find build/moddev -name '*.jar' > jars.txt
-          find ~/.gradle/caches -name '*.jar' | grep -E 'net\.neoforged' >> jars.txt
-          cat jars.txt
-          CP=$(tr '\n' ':' < jars.txt)
-          for j in $(cat jars.txt); do unzip -Z1 "$j" | grep -E '^(net/minecraft|com/mojang/blaze3d|net/neoforged)/.*\.class$' || true; done | sort -u > classlist.txt
-          while read -r c; do
-            [ -z "$c" ] && continue
-            echo "======== $c"
-            javap -protected -cp "$CP" "$c" 2>&1 || true
-          done < probe-classes.txt > api.txt
-          echo "======== BYTECODE GuiRenderer" >> api.txt
-          javap -c -p -cp "$CP" net.minecraft.client.gui.render.GuiRenderer >> api.txt 2>&1 || true
-          : > data.txt
-          wc -l api.txt classlist.txt data.txt
-      - uses: actions/upload-artifact@v4
+      - name: Build
+        run: ./gradlew build
+      - name: Install virtual display
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
+      - name: Launch client and take screenshots
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient
+      - name: Upload result
         if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: probe
-          retention-days: 1
+          name: selftest
+          retention-days: 3
           path: |
-            api.txt
-            classlist.txt
-            compile.txt
-            jars.txt
-            data.txt
+            run/*.png
+            run/logs/latest.log
+            run/crash-reports/
+          if-no-files-found: warn
