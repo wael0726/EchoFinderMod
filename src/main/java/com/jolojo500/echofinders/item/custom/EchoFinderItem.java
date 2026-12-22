@@ -66,7 +66,9 @@ public class EchoFinderItem extends Item {
                     : Component.translatable("message.jolojo500echofinders.echofinder.found", targets.size(), RANGE));
             player.getCooldowns().addCooldown(stack, COOLDOWN);
         }
-        return InteractionResult.SUCCESS;
+        // CONSUME = "the item did something" without the arm swing. The swing tips the dial away from the player,
+        // which would hide the start of the echo.
+        return InteractionResult.CONSUME;
     }
 
     @Override
@@ -77,6 +79,12 @@ public class EchoFinderItem extends Item {
         if (ping != null && !ping.equals(NO_PING) && ping.isExpired(level.getGameTime())) {
             stack.set(ModDataComponents.ECHO_PING, NO_PING);
         }
+    }
+
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        // A ping changes the stack's components; the hand should not dip as if a new item was equipped.
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
     }
 
     @Override
