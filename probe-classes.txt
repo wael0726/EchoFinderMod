@@ -1,6 +1,10 @@
-net.neoforged.neoforge.event.level.block.BreakBlockEvent
-net.minecraft.client.Minecraft
-net.minecraft.client.gui.screens.Screen
-net.minecraft.client.Screenshot
+net.minecraft.client.gui.Gui
+net.minecraft.client.renderer.GameRenderer
+net.minecraft.client.gui.render.GuiItemAtlas
+com.mojang.blaze3d.pipeline.RenderTarget
 com.mojang.blaze3d.platform.NativeImage
-net.minecraft.client.gui.render.GuiRenderer
+net.minecraft.client.gui.screens.Screen
+net.minecraft.client.gui.screens.Overlay
+net.minecraft.server.level.ServerPlayer
+net.minecraft.world.entity.LivingEntity
+net.minecraft.server.players.PlayerList
