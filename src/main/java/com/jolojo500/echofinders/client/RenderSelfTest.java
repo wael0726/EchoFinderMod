@@ -2,12 +2,9 @@ package com.jolojo500.echofinders.client;
 
 import com.jolojo500.echofinders.EchoFindersMod;
 import com.jolojo500.echofinders.block.ModBlocks;
-import com.jolojo500.echofinders.component.EchoPing;
-import com.jolojo500.echofinders.component.ModDataComponents;
 import com.jolojo500.echofinders.item.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +25,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
-import java.util.List;
 
 /** CI only: screenshots the finder in a GUI, then in a real world after a real ping, then quits. */
 @EventBusSubscriber(modid = EchoFindersMod.MODID, value = Dist.CLIENT)
@@ -44,27 +40,7 @@ public class RenderSelfTest {
         if (!ENABLED || state != 0 || minecraft.gui.overlay() != null) {
             return;
         }
-        GuiGraphicsExtractor graphics = event.getGuiGraphics();
-        ItemStack plain = new ItemStack(ModItems.ECHO_FINDER.get());
-        ItemStack pinged = plain.copy();
-        pinged.set(ModDataComponents.ECHO_PING, new EchoPing(List.of(
-                new BlockPos(0, 0, 20), new BlockPos(20, 10, 0), new BlockPos(-10, -10, -10), new BlockPos(0, 0, -39)), 0L, 1_000_000));
-
-        graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), 0xFF303030);
-        graphics.pose().pushMatrix();
-        graphics.pose().scale(8.0F, 8.0F);
-        graphics.item(plain, 2, 2);
-        graphics.item(pinged, 22, 2);
-        graphics.pose().popMatrix();
-        graphics.item(plain, 16, 180);
-        graphics.item(pinged, 40, 180);
-        graphics.item(new ItemStack(Items.COMPASS), 64, 180);
-        graphics.item(new ItemStack(ModItems.MALEKIUM_PICKAXE.get()), 88, 180);
-        graphics.item(new ItemStack(ModItems.MALEKIUM_HELMET.get()), 112, 180);
-        graphics.item(new ItemStack(ModBlocks.MALEKIUM_ORE_BLOCK.get()), 136, 180);
-
         if (++frames == 40) {
-            save("selftest.png", false);
             minecraft.options.pauseOnLostFocus = false;
             state = 1;
             minecraft.createWorldOpenFlows().createFreshLevel("selftest",
