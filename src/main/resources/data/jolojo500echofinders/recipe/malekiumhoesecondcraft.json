@@ -1,14 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "tools",
+  "category": "equipment",
   "key": {
     "M": "jolojo500echofinders:ingot",
     "S": "minecraft:stick"
   },
   "pattern": [
     "MM",
-    "S",
-    "S"
+    "S ",
+    "S "
   ],
   "result": {
     "id": "jolojo500echofinders:malekiumhoe",
