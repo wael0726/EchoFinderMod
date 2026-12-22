@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Draws the Echo Finder: the normal flat item first, then the radar dots on top of its face.
+ * Draws the Echo Finder: the normal flat item first, then the radar dots and rings on top of its face.
  * <p>
  * How the pieces fit together (all three are needed, miss one and nothing shows up):
  * <ol>
@@ -59,32 +59,26 @@ public class EchoFinderRenderer extends BlockEntityWithoutLevelRenderer {
         minecraft.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, poseStack, bufferSource, packedLight, packedOverlay, base);
         poseStack.popPose();
 
-        // 2. The dots.
+        // 2. The radar.
         EchoPing ping = stack.get(ModDataComponents.ECHO_PING);
         Player player = minecraft.player;
-        if (ping == null) {
+        if (ping == null || player == null || minecraft.level == null) {
             return;
         }
-        boolean fake = player == null || minecraft.level == null;
         float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
-        Vec3 position = fake ? Vec3.ZERO : player.getPosition(partialTick);
-        float age = fake ? 100.0F : ping.age(minecraft.level.getGameTime(), partialTick);
+        Vec3 position = player.getPosition(partialTick);
+        float age = ping.age(minecraft.level.getGameTime(), partialTick);
 
         // debugQuads = plain coloured quads: needs only a position and a colour per corner, blends with alpha,
         // is visible from both sides and ignores lighting, so the dots glow in the dark.
         VertexConsumer buffer = bufferSource.getBuffer(RenderType.debugQuads());
         Matrix4f pose = poseStack.last().pose();
-        for (RadarDial.Dot dot : RadarDial.layout(ping, position.x, position.y, position.z, fake ? 0.0F : player.getViewYRot(partialTick), age, EchoFinderItem.RANGE)) {
-            float half = dot.size() / 2.0F;
+        for (RadarDial.Quad quad : RadarDial.layout(ping, position.x, position.y, position.z, player.getViewYRot(partialTick), age, EchoFinderItem.RANGE)) {
             // Texture pixels -> model units. Texture y grows downwards, model y grows upwards.
-            float left = (dot.x() - half) * PIXEL;
-            float right = (dot.x() + half) * PIXEL;
-            float top = 1.0F - (dot.y() - half) * PIXEL;
-            float bottom = 1.0F - (dot.y() + half) * PIXEL;
-            buffer.addVertex(pose, left, bottom, FACE_Z).setColor(dot.argb());
-            buffer.addVertex(pose, right, bottom, FACE_Z).setColor(dot.argb());
-            buffer.addVertex(pose, right, top, FACE_Z).setColor(dot.argb());
-            buffer.addVertex(pose, left, top, FACE_Z).setColor(dot.argb());
+            buffer.addVertex(pose, quad.x0() * PIXEL, 1.0F - quad.y0() * PIXEL, FACE_Z).setColor(quad.argb());
+            buffer.addVertex(pose, quad.x1() * PIXEL, 1.0F - quad.y1() * PIXEL, FACE_Z).setColor(quad.argb());
+            buffer.addVertex(pose, quad.x2() * PIXEL, 1.0F - quad.y2() * PIXEL, FACE_Z).setColor(quad.argb());
+            buffer.addVertex(pose, quad.x3() * PIXEL, 1.0F - quad.y3() * PIXEL, FACE_Z).setColor(quad.argb());
         }
     }
 }
