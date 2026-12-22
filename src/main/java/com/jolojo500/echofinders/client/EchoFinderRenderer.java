@@ -62,18 +62,19 @@ public class EchoFinderRenderer extends BlockEntityWithoutLevelRenderer {
         // 2. The dots.
         EchoPing ping = stack.get(ModDataComponents.ECHO_PING);
         Player player = minecraft.player;
-        if (ping == null || player == null || minecraft.level == null) {
+        if (ping == null) {
             return;
         }
+        boolean fake = player == null || minecraft.level == null;
         float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
-        Vec3 position = player.getPosition(partialTick);
-        float age = ping.age(minecraft.level.getGameTime(), partialTick);
+        Vec3 position = fake ? Vec3.ZERO : player.getPosition(partialTick);
+        float age = fake ? 100.0F : ping.age(minecraft.level.getGameTime(), partialTick);
 
         // debugQuads = plain coloured quads: needs only a position and a colour per corner, blends with alpha,
         // is visible from both sides and ignores lighting, so the dots glow in the dark.
         VertexConsumer buffer = bufferSource.getBuffer(RenderType.debugQuads());
         Matrix4f pose = poseStack.last().pose();
-        for (RadarDial.Dot dot : RadarDial.layout(ping, position.x, position.y, position.z, player.getViewYRot(partialTick), age, EchoFinderItem.RANGE)) {
+        for (RadarDial.Dot dot : RadarDial.layout(ping, position.x, position.y, position.z, fake ? 0.0F : player.getViewYRot(partialTick), age, EchoFinderItem.RANGE)) {
             float half = dot.size() / 2.0F;
             // Texture pixels -> model units. Texture y grows downwards, model y grows upwards.
             float left = (dot.x() - half) * PIXEL;
