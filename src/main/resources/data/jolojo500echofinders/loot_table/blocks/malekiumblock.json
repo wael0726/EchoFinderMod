@@ -1,21 +1,18 @@
 {
-  "type" : "minecraft:block",
-  "pools" : [
+  "type": "minecraft:block",
+  "pools": [
     {
-      "bonus_rolls" : 0.0,
-      "conditions" : [
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
         {
-          "condition" : "minecraft:survives_explosion"
+          "type": "minecraft:item",
+          "name": "jolojo500echofinders:malekiumblock"
         }
-      ],
-      "entries" : [
-        {
-          "type" : "minecraft:item",
-          "name" : "jolojo500echofinders:malekiumblock"
-        }
-      ],
-      "rolls" : 1.0
+      ]
     }
   ],
-  "random_sequence" : "jolojo500echofinders:blocks/malekiumblock"
+  "random_sequence": "jolojo500echofinders:blocks/malekiumblock"
 }
