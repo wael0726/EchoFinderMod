@@ -12,6 +12,7 @@ public class ModDataComponents {
 
     // Saved with the stack (persistent) and sent to the client (networkSynchronized) so the dial can draw it.
     // ignoreSwapAnimation: a ping changes this component, and the hand should not dip as if a new item was equipped.
+    // That only covers a change of value, which is why the finder always carries the component (EchoFinderItem.NO_PING).
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EchoPing>> ECHO_PING =
             DATA_COMPONENT_TYPES.registerComponentType("echo_ping",
                     builder -> builder.persistent(EchoPing.CODEC).networkSynchronized(EchoPing.STREAM_CODEC).ignoreSwapAnimation());

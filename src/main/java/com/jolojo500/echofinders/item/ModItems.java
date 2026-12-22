@@ -1,6 +1,7 @@
 package com.jolojo500.echofinders.item;
 
 import com.jolojo500.echofinders.EchoFindersMod;
+import com.jolojo500.echofinders.component.ModDataComponents;
 import com.jolojo500.echofinders.item.custom.EchoFinderItem;
 import com.jolojo500.echofinders.item.custom.HammerItem;
 import net.minecraft.tags.BlockTags;
@@ -56,6 +57,6 @@ public class ModItems {
             props -> new HammerItem(props.tool(ModToolTiers.MALEKIUM, BlockTags.MINEABLE_WITH_PICKAXE, 7F, -3.5f, 0F)));
 
     public static final DeferredItem<EchoFinderItem> ECHO_FINDER = ITEMS.registerItem("echofinder", EchoFinderItem::new,
-            props -> props.stacksTo(1));
+            props -> props.stacksTo(1).component(ModDataComponents.ECHO_PING.get(), EchoFinderItem.NO_PING));
 
 }

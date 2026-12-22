@@ -33,6 +33,12 @@ public class EchoFinderItem extends Item {
     public static final int PING_LIFETIME = 200;
     /** Ticks before the finder can ping again. */
     public static final int COOLDOWN = 40;
+    /**
+     * What a finder that has not pinged carries. Every finder has the ping component from the start (see ModItems),
+     * because the hand only skips its "new item" dip when a component changes value, not when one appears or
+     * disappears. Without this the finder would drop out of view at the start and at the end of every ping.
+     */
+    public static final EchoPing NO_PING = new EchoPing(List.of(), 0L, 0);
 
     public EchoFinderItem(Properties properties) {
         super(properties);
@@ -65,10 +71,11 @@ public class EchoFinderItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
-        // Drop the ping once it has faded so the stack does not carry stale positions around.
+        // Clear the ping once it has faded so the stack does not carry stale positions around.
+        // It is reset to NO_PING and not removed: see NO_PING.
         EchoPing ping = stack.get(ModDataComponents.ECHO_PING);
-        if (ping != null && ping.isExpired(level.getGameTime())) {
-            stack.remove(ModDataComponents.ECHO_PING);
+        if (ping != null && !ping.equals(NO_PING) && ping.isExpired(level.getGameTime())) {
+            stack.set(ModDataComponents.ECHO_PING, NO_PING);
         }
     }
 

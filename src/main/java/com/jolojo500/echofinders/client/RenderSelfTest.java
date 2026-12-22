@@ -100,11 +100,12 @@ public class RenderSelfTest {
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ECHO_FINDER.get()));
             });
         }
-        if (ticks == PING) {
-            server.execute(() -> {
-                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-                player.getMainHandItem().getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
-            });
+        // A real right-click: hold the use key for one tick.
+        if (ticks == PING || ticks == LEFT_SETUP + 20) {
+            minecraft.options.keyUse.setDown(true);
+        }
+        if (ticks == PING + 1 || ticks == LEFT_SETUP + 21) {
+            minecraft.options.keyUse.setDown(false);
         }
         if (ticks >= TURN_FROM && ticks < TURN_TO) {
             minecraft.player.setYRot(minecraft.player.getYRot() + 90.0F / (TURN_TO - TURN_FROM));
@@ -120,7 +121,6 @@ public class RenderSelfTest {
                 ItemStack stack = new ItemStack(ModItems.ECHO_FINDER.get());
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 player.setItemInHand(InteractionHand.OFF_HAND, stack);
-                stack.getItem().use(player.level(), player, InteractionHand.OFF_HAND);
             });
         }
         if (ticks == LEFT_SHOT) {
