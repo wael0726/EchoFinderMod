@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Draws the Echo Finder: the normal flat item first, then the radar dots on top of its face.
+ * Draws the Echo Finder: the normal flat item first, then the radar dots and rings on top of its face.
  * <p>
  * How the pieces fit together (all three are needed, miss one and nothing shows up):
  * <ol>
@@ -58,8 +58,16 @@ public class EchoFinderRenderer extends BlockEntityWithoutLevelRenderer {
         poseStack.translate(0.5F, 0.5F, 0.5F);
         minecraft.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, poseStack, bufferSource, packedLight, packedOverlay, base);
         poseStack.popPose();
+        // The game collects the item's quads and normally draws them after everything else in the batch, so the
+        // radar would end up on screen first, and its see-through parts (rings, fading dots) would be blended with
+        // the world behind the item instead of with the item's face. Drawing the item now fixes the order.
+        if (bufferSource instanceof MultiBufferSource.BufferSource batched) {
+            for (RenderType type : base.getRenderTypes(stack, true)) {
+                batched.endBatch(type);
+            }
+        }
 
-        // 2. The dots.
+        // 2. The radar.
         EchoPing ping = stack.get(ModDataComponents.ECHO_PING);
         Player player = minecraft.player;
         if (ping == null || player == null || minecraft.level == null) {
@@ -73,17 +81,12 @@ public class EchoFinderRenderer extends BlockEntityWithoutLevelRenderer {
         // is visible from both sides and ignores lighting, so the dots glow in the dark.
         VertexConsumer buffer = bufferSource.getBuffer(RenderType.debugQuads());
         Matrix4f pose = poseStack.last().pose();
-        for (RadarDial.Dot dot : RadarDial.layout(ping, position.x, position.y, position.z, player.getViewYRot(partialTick), age, EchoFinderItem.RANGE)) {
-            float half = dot.size() / 2.0F;
+        for (RadarDial.Quad quad : RadarDial.layout(ping, position.x, position.y, position.z, player.getViewYRot(partialTick), age, EchoFinderItem.RANGE)) {
             // Texture pixels -> model units. Texture y grows downwards, model y grows upwards.
-            float left = (dot.x() - half) * PIXEL;
-            float right = (dot.x() + half) * PIXEL;
-            float top = 1.0F - (dot.y() - half) * PIXEL;
-            float bottom = 1.0F - (dot.y() + half) * PIXEL;
-            buffer.addVertex(pose, left, bottom, FACE_Z).setColor(dot.argb());
-            buffer.addVertex(pose, right, bottom, FACE_Z).setColor(dot.argb());
-            buffer.addVertex(pose, right, top, FACE_Z).setColor(dot.argb());
-            buffer.addVertex(pose, left, top, FACE_Z).setColor(dot.argb());
+            buffer.addVertex(pose, quad.x0() * PIXEL, 1.0F - quad.y0() * PIXEL, FACE_Z).setColor(quad.argb());
+            buffer.addVertex(pose, quad.x1() * PIXEL, 1.0F - quad.y1() * PIXEL, FACE_Z).setColor(quad.argb());
+            buffer.addVertex(pose, quad.x2() * PIXEL, 1.0F - quad.y2() * PIXEL, FACE_Z).setColor(quad.argb());
+            buffer.addVertex(pose, quad.x3() * PIXEL, 1.0F - quad.y3() * PIXEL, FACE_Z).setColor(quad.argb());
         }
     }
 }

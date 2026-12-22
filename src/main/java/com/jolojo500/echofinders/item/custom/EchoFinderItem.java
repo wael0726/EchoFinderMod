@@ -45,14 +45,21 @@ public class EchoFinderItem extends Item {
             // The component is synced to the client, where the item renderer draws it on the dial.
             stack.set(ModDataComponents.ECHO_PING, new EchoPing(targets, level.getGameTime(), PING_LIFETIME));
 
+            // Two vanilla sounds layered: the sculk sensor's click for the ping going out and the amethyst
+            // chime for the answer. Lower pitched when nothing answered.
+            float pitch = targets.isEmpty() ? 0.6F : 1.4F;
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SCULK_CLICKING,
+                    SoundSource.PLAYERS, 0.8F, targets.isEmpty() ? 0.7F : 1.1F);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME,
-                    SoundSource.PLAYERS, 1.0F, targets.isEmpty() ? 0.6F : 1.4F);
+                    SoundSource.PLAYERS, 1.0F, pitch);
             player.displayClientMessage(targets.isEmpty()
                     ? Component.translatable("message.jolojo500echofinders.echofinder.none", RANGE)
                     : Component.translatable("message.jolojo500echofinders.echofinder.found", targets.size(), RANGE), true);
             player.getCooldowns().addCooldown(this, COOLDOWN);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        // consume = "the item did something" without the arm swing. The swing tips the dial away from the player,
+        // which would hide the start of the echo.
+        return InteractionResultHolder.consume(stack);
     }
 
     @Override
