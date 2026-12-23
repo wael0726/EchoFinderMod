@@ -51,7 +51,7 @@ jobs:
           ffmpeg -y -loglevel error -i clip.mp4 -vf "$CROP,select='between(n\,27\,74)',scale=200:200,tile=8x6" -frames:v 1 sheet_intro.png
           ffmpeg -y -loglevel error -i clip.mp4 -vf "$CROP,select='not(mod(n\,7))',scale=200:200,tile=8x7" -frames:v 1 sheet_all.png
           ffmpeg -y -loglevel error -ss 4 -i clip.mp4 -frames:v 1 still_after.png
-          ffmpeg -y -loglevel error -i clip.mp4 -vf "crop=560:400:294:80,select='between(n\,254\,269)',scale=280:200,tile=4x4" -frames:v 1 sheet_swing.png
+          ffmpeg -y -loglevel error -i clip.mp4 -vf "crop=560:400:294:80,select='between(n\,242\,265)',scale=280:200,tile=6x4" -frames:v 1 sheet_swing.png
           ffmpeg -y -loglevel error -i "$(frame 300)" -vf "crop=48:48:243:434,scale=iw*8:ih*8:flags=neighbor" zoom_hotbar.png
           ffmpeg -y -loglevel error -framerate "$(cat fps_empty.txt)" -i frames_empty/f%05d.png -r 30 -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart clip_nothing_found.mp4
           ffmpeg -y -loglevel error -i clip_nothing_found.mp4 -vf "fps=25,$CROP,$PAL" clip_nothing_found_dial.gif
