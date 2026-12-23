@@ -28,6 +28,9 @@ jobs:
             echo "======== CODE $c"; javap -c -p -cp "$CP" "$c" 2>&1 || true
           done > bytecode.txt
           for j in $(cat jars.txt); do unzip -l "$j" 2>/dev/null | grep -E 'assets/minecraft/(textures/item|items|models/item)/[a-z_]*bundle' || true; done > names.txt
+          mkdir -p extracted
+          for j in $(cat jars.txt); do unzip -o -q "$j" 'assets/minecraft/textures/item/bundle*' 'assets/minecraft/textures/item/*_bundle*' 'assets/minecraft/items/bundle.json' 'assets/minecraft/models/item/bundle*' -d extracted 2>/dev/null || true; done
+          find extracted -type f | head -100
           wc -l api.txt bytecode.txt names.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -39,6 +42,7 @@ jobs:
             bytecode.txt
             names.txt
             compile.txt
+            extracted/
   render:
     if: false
     runs-on: ubuntu-latest
