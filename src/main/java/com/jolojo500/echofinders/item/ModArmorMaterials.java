@@ -24,5 +24,7 @@ public class ModArmorMaterials {
                     ArmorType.LEGGINGS, 6,
                     ArmorType.CHESTPLATE, 8,
                     ArmorType.HELMET, 3),
-            16, SoundEvents.ARMOR_EQUIP_NETHERITE, 2f, 0.1f, ModTags.Items.MALEKIUM_TOOL_MATERIALS, MALEKIUM_ASSET);
+            16, SoundEvents.ARMOR_EQUIP_NETHERITE, 2f,
+            // No knockback resistance here: every piece gets its own amount in event/MalekiumArmorEvents.
+            0f, ModTags.Items.MALEKIUM_TOOL_MATERIALS, MALEKIUM_ASSET);
 }
