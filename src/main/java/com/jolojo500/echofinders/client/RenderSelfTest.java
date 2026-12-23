@@ -12,6 +12,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -38,6 +40,10 @@ import java.util.concurrent.TimeUnit;
 public class RenderSelfTest {
     private static final boolean ENABLED = Boolean.getBoolean("echofinders.selftest");
     private static final int SETUP = 100;
+    private static final int EMPTY_FROM = 170;
+    private static final int EMPTY_PING = 180;
+    private static final int EMPTY_TO = 265;
+    private static final int ORES = 272;
     private static final int RECORD_FROM = 300;
     private static final int PING = 320;
     private static final int TURN_FROM = PING + 70;
@@ -51,7 +57,7 @@ public class RenderSelfTest {
     private static int state;
     private static int ticks;
     private static int frame;
-    private static volatile boolean recording;
+    private static volatile String recording;
 
     @SubscribeEvent
     public static void onScreenRender(ScreenEvent.Render.Post event) {
@@ -77,8 +83,9 @@ public class RenderSelfTest {
 
     @SubscribeEvent
     public static void onFrame(RenderFrameEvent.Post event) {
-        if (recording) {
-            write(Minecraft.getInstance().gameDirectory.toPath().resolve("frames").resolve(String.format("f%05d.png", frame++)), false);
+        String folder = recording;
+        if (folder != null) {
+            write(Minecraft.getInstance().gameDirectory.toPath().resolve(folder).resolve(String.format("f%05d.png", frame++)), false);
         }
     }
 
@@ -98,6 +105,14 @@ public class RenderSelfTest {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 ServerLevel level = player.level();
                 player.connection.teleport(player.getX(), player.getY(), player.getZ(), 0.0F, 12.0F);
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ECHO_FINDER.get()));
+            });
+        }
+        // After the first ping (which finds nothing): the ores, and a dropped finder floating in view.
+        if (ticks == ORES) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                ServerLevel level = player.level();
                 BlockPos origin = player.blockPosition();
                 BlockState ore = ModBlocks.MALEKIUM_ORE_BLOCK.get().defaultBlockState();
                 BlockState deepslate = ModBlocks.MALEKIUM_DEEPSLATE_BLOCK.get().defaultBlockState();
@@ -107,15 +122,50 @@ public class RenderSelfTest {
                 level.setBlockAndUpdate(origin.offset(26, 1, 12), ore);
                 level.setBlockAndUpdate(origin.offset(12, -10, -12), deepslate);
                 level.setBlockAndUpdate(origin.offset(-9, -7, 22), deepslate);
-                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ECHO_FINDER.get()));
+                ItemEntity dropped = new ItemEntity(level, player.getX() + 1.3, player.getEyeY() - 0.5, player.getZ() + 2.6, new ItemStack(ModItems.ECHO_FINDER.get()));
+                dropped.setNoGravity(true);
+                dropped.setDeltaMovement(Vec3.ZERO);
+                dropped.setNeverPickUp();
+                level.addFreshEntity(dropped);
             });
         }
         // A real right-click: hold the use key for one tick.
-        if (ticks == PING || ticks == LEFT_SETUP + 20) {
+        if (ticks == EMPTY_PING || ticks == PING || ticks == LEFT_SETUP + 20) {
             minecraft.options.keyUse.setDown(true);
         }
-        if (ticks == PING + 1 || ticks == LEFT_SETUP + 21) {
+        if (ticks == EMPTY_PING + 1 || ticks == PING + 1 || ticks == LEFT_SETUP + 21) {
             minecraft.options.keyUse.setDown(false);
+        }
+        if (ticks == EMPTY_FROM - 15) {
+            server.execute(() -> server.tickRateManager().setTickRate(5.0F));
+        }
+        if (ticks == EMPTY_FROM) {
+            Files.createDirectories(minecraft.gameDirectory.toPath().resolve("frames_empty"));
+            frame = 0;
+            recording = "frames_empty";
+        }
+        if (ticks == EMPTY_TO) {
+            recording = null;
+            Files.writeString(minecraft.gameDirectory.toPath().resolve("fps_empty.txt"),
+                    String.format(Locale.ROOT, "%.3f", frame * 20.0 / (EMPTY_TO - EMPTY_FROM)));
+            server.execute(() -> server.tickRateManager().setTickRate(20.0F));
+        }
+        if (ticks == PING + 150) {
+            try {
+                Class<?> animation = Class.forName("net.minecraft.world.item.component.SwingAnimation");
+                Object standard = null;
+                for (java.lang.reflect.Field field : animation.getFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(field.getModifiers()) && field.getType() == animation) {
+                        standard = field.get(null);
+                        break;
+                    }
+                }
+                System.err.println("selftest: swing with " + standard);
+                net.minecraft.world.entity.LivingEntity.class.getMethod("swing", InteractionHand.class, animation, boolean.class)
+                        .invoke(minecraft.player, InteractionHand.MAIN_HAND, standard, false);
+            } catch (Exception e) {
+                System.err.println("selftest: could not swing: " + e);
+            }
         }
         if (ticks >= TURN_FROM && ticks < TURN_TO) {
             minecraft.player.setYRot(minecraft.player.getYRot() + 90.0F / (TURN_TO - TURN_FROM));
@@ -126,10 +176,11 @@ public class RenderSelfTest {
         }
         if (ticks == RECORD_FROM) {
             Files.createDirectories(minecraft.gameDirectory.toPath().resolve("frames"));
-            recording = true;
+            frame = 0;
+            recording = "frames";
         }
         if (ticks == RECORD_TO) {
-            recording = false;
+            recording = null;
             Files.writeString(minecraft.gameDirectory.toPath().resolve("fps.txt"),
                     String.format(Locale.ROOT, "%.3f", frame * 20.0 / (RECORD_TO - RECORD_FROM)));
             server.execute(() -> server.tickRateManager().setTickRate(20.0F));

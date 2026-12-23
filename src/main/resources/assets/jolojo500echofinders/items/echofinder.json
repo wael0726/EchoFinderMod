@@ -1,18 +1,31 @@
 {
   "model": {
-    "type": "minecraft:composite",
-    "models": [
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
       {
-        "type": "minecraft:model",
-        "model": "jolojo500echofinders:item/echofinder"
-      },
-      {
-        "type": "minecraft:special",
-        "base": "jolojo500echofinders:item/echofinder",
+        "when": ["gui", "ground", "fixed"],
         "model": {
-          "type": "jolojo500echofinders:echo_radar"
+          "type": "minecraft:model",
+          "model": "jolojo500echofinders:item/echofinder_icon"
         }
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "jolojo500echofinders:item/echofinder"
+        },
+        {
+          "type": "minecraft:special",
+          "base": "jolojo500echofinders:item/echofinder",
+          "model": {
+            "type": "jolojo500echofinders:echo_radar"
+          }
+        }
+      ]
+    }
   }
 }

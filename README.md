@@ -16,6 +16,7 @@ Right-click with the Echo Finder to send an echo. Every Malekium ore within 40 b
 - The top of the dial is the direction you are looking at, and the dots turn as you turn.
 - White dot: about your height. Yellow: above you. Orange: below you. The dot in the middle is you.
 - Dots on the rim are ores you have walked out of range of since the echo.
+- If nothing is in range, only the echo and the middle dot show, and they fade after 3 seconds.
 - The detected blocks are listed in the block tag `jolojo500echofinders:echo_finder_targets`
   (`data/jolojo500echofinders/tags/block/echo_finder_targets.json`), so more blocks can be added without touching the code.
 

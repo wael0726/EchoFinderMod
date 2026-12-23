@@ -24,8 +24,9 @@ import java.util.function.Consumer;
  * <p>
  * How the pieces fit together:
  * <ol>
- *   <li>{@code assets/jolojo500echofinders/items/echofinder.json} says the item is drawn as two layers:
- *       the normal flat texture, then a "special" model of type {@code jolojo500echofinders:echo_radar}.</li>
+ *   <li>{@code assets/jolojo500echofinders/items/echofinder.json} says how the item is drawn. In the inventory,
+ *       the hotbar, on the ground and in item frames it is a plain icon. Everywhere else (in a hand) it is two
+ *       layers: the flat dial texture, then a "special" model of type {@code jolojo500echofinders:echo_radar}.</li>
  *   <li>{@link ClientEvents#registerSpecialModelRenderers} registers that type name and points it at {@link Unbaked}.</li>
  *   <li>The game then calls {@link #extractArgument} (what should be drawn for this stack?) and later
  *       {@link #submit} (draw it) every time the item is shown.</li>
