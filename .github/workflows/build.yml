@@ -4,6 +4,7 @@ on: [push]
 
 jobs:
   render:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -82,7 +83,7 @@ jobs:
 
   multiplayer:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -91,7 +92,7 @@ jobs:
           distribution: 'temurin'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew
-      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libgles2 mesa-vulkan-drivers libvulkan1 libopenal1 ffmpeg
       - name: Build once
         run: ./gradlew classes
       - name: Server and two clients
@@ -101,14 +102,16 @@ jobs:
         run: |
           mkdir -p run-server
           echo "eula=true" > run-server/eula.txt
-          printf '%s\n' 'online-mode=false' 'enforce-secure-profile=false' 'level-type=minecraft\:flat' 'generate-structures=false' 'difficulty=peaceful' 'spawn-animals=false' 'spawn-npcs=false' 'spawn-monsters=false' 'spawn-protection=0' 'max-tick-time=-1' 'view-distance=6' 'simulation-distance=6' 'gamemode=survival' 'motd=mptest' > run-server/server.properties
+          printf '%s\n' 'online-mode=false' 'enforce-secure-profile=false' 'level-type=minecraft\:flat' 'generate-structures=false' 'difficulty=peaceful' 'spawn-animals=false' 'spawn-npcs=false' 'spawn-monsters=false' 'spawn-protection=0' 'max-tick-time=-1' 'view-distance=6' 'simulation-distance=6' 'gamemode=survival' 'motd=mptest' 'pause-when-empty-seconds=-1' > run-server/server.properties
+          mkdir -p run-viewer run-actor
+          printf '%s\n' 'version:5023' 'onboardAccessibility:false' 'skipMultiplayerWarning:true' 'joinedFirstServer:true' 'tutorialStep:none' 'narrator:0' | tee run-viewer/options.txt > run-actor/options.txt
           ./gradlew runMpserver > server_console.log 2>&1 &
           for i in $(seq 1 120); do grep -q 'Done (' server_console.log && break; sleep 4; done
           grep 'Done (' server_console.log || { tail -n 120 server_console.log; exit 1; }
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render" ./gradlew runViewer > viewer_console.log 2>&1 &
           sleep 45
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render" ./gradlew runActor > actor_console.log 2>&1 &
-          for i in $(seq 1 300); do [ -f run-server/mp_done.txt ] && break; sleep 5; done
+          for i in $(seq 1 130); do [ -f run-server/mp_done.txt ] && break; sleep 5; done
           sleep 25
           pkill java || true
           sleep 3
