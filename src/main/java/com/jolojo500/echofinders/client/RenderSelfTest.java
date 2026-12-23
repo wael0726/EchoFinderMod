@@ -84,7 +84,7 @@ public class RenderSelfTest {
     private static final int CAL_PING = CAL_CLOSE + 25;
     private static final int CAL_END = CAL_PING + 50;
     private static final int ARMOR = CAL_END;
-    private static final int ARMOR_END = ARMOR + 112;
+    private static final int ARMOR_END = ARMOR + 182;
     private static final StringBuffer REPORT = new StringBuffer();
     private static volatile BlockPos calibratorPos;
     private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
@@ -382,10 +382,13 @@ public class RenderSelfTest {
                         .append(", share of the distance mobs see it from = ").append(player.getVisibilityPercent(player.level(), null)).append('\n');
             });
         }
-        if (ticks == ARMOR + 55) {
-            write(minecraft.gameDirectory.toPath().resolve("camo_2_camouflaged_front.png"), false);
+        if (ticks == ARMOR + 84) {
+            write(minecraft.gameDirectory.toPath().resolve("camo_2_fading.png"), false);
+        }
+        if (ticks == ARMOR + 125) {
+            write(minecraft.gameDirectory.toPath().resolve("camo_3_camouflaged_front.png"), false);
             REPORT.append("client: invisible flag = ").append(minecraft.player.isInvisible())
-                    .append(", looks camouflaged = ").append(MalekiumArmorEvents.looksCamouflaged(minecraft.player)).append('\n');
+                    .append(", looks camouflaged = ").append(MalekiumArmorEvents.standsStillInFullSet(minecraft.player)).append('\n');
             server.execute(() -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 REPORT.append("camouflaged: invisible flag = ").append(player.isInvisible())
@@ -393,24 +396,24 @@ public class RenderSelfTest {
                         .append(", share of the distance mobs see it from = ").append(player.getVisibilityPercent(player.level(), null)).append('\n');
             });
         }
-        if (ticks == ARMOR + 58) {
+        if (ticks == ARMOR + 128) {
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         }
-        if (ticks == ARMOR + 66) {
-            write(minecraft.gameDirectory.toPath().resolve("camo_3_camouflaged_back.png"), false);
+        if (ticks == ARMOR + 136) {
+            write(minecraft.gameDirectory.toPath().resolve("camo_4_camouflaged_back.png"), false);
         }
-        if (ticks == ARMOR + 68) {
+        if (ticks == ARMOR + 138) {
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         }
         // One step to the side ends the camouflage.
-        if (ticks == ARMOR + 80) {
+        if (ticks == ARMOR + 150) {
             server.execute(() -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 player.teleportTo(player.getX() + 0.4, player.getY(), player.getZ());
             });
         }
-        if (ticks == ARMOR + 94) {
-            write(minecraft.gameDirectory.toPath().resolve("camo_4_after_moving.png"), false);
+        if (ticks == ARMOR + 164) {
+            write(minecraft.gameDirectory.toPath().resolve("camo_5_after_moving.png"), false);
             server.execute(() -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 REPORT.append("after moving: invisible flag = ").append(player.isInvisible())
@@ -418,10 +421,10 @@ public class RenderSelfTest {
                         .append(", share of the distance mobs see it from = ").append(player.getVisibilityPercent(player.level(), null)).append('\n');
             });
         }
-        if (ticks == ARMOR + 100) {
+        if (ticks == ARMOR + 170) {
             recording = null;
             Files.writeString(minecraft.gameDirectory.toPath().resolve("fps_camo.txt"),
-                    String.format(Locale.ROOT, "%.3f", frame * 20.0 / 96));
+                    String.format(Locale.ROOT, "%.3f", frame * 20.0 / 166));
             minecraft.options.setCameraType(CameraType.FIRST_PERSON);
             server.execute(() -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
@@ -497,7 +500,7 @@ public class RenderSelfTest {
                 REPORT.append(diamonds.find(level, player, 3, 32)).append('\n');
             });
         }
-        if (ticks == ARMOR + 104) {
+        if (ticks == ARMOR + 174) {
             server.execute(() -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 REPORT.append("Darkness I given for 260 ticks, a few ticks later: ").append(player.getEffect(MobEffects.DARKNESS)).append('\n');
@@ -505,7 +508,7 @@ public class RenderSelfTest {
                 player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 260, 1));
             });
         }
-        if (ticks == ARMOR + 108) {
+        if (ticks == ARMOR + 178) {
             server.execute(() -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 REPORT.append("Darkness II given for 260 ticks, a few ticks later: ").append(player.getEffect(MobEffects.DARKNESS)).append('\n');
