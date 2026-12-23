@@ -51,6 +51,27 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        mpserver {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+            systemProperty 'echofinders.mptest', 'server'
+        }
+
+        viewer {
+            client()
+            gameDirectory = project.file('run-viewer')
+            systemProperty 'echofinders.mptest', 'viewer'
+            programArguments.addAll '--username', 'Viewer', '--quickPlayMultiplayer', 'localhost:25565'
+        }
+
+        actor {
+            client()
+            gameDirectory = project.file('run-actor')
+            systemProperty 'echofinders.mptest', 'actor'
+            programArguments.addAll '--username', 'Actor', '--quickPlayMultiplayer', 'localhost:25565'
+        }
+
         server {
             server()
             programArgument '--nogui'

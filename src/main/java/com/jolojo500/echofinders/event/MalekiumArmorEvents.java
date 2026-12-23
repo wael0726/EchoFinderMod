@@ -53,8 +53,10 @@ public class MalekiumArmorEvents {
      * a flicker. Stronger levels are left alone.
      */
     public static final int HELMET_DARKNESS_TICKS = 30;
-    /** Ticks a player in the full set has to stand still before the camouflage starts. */
-    public static final int CAMOUFLAGE_DELAY = 30;
+    /** Ticks a player in the full set has to stand still to be camouflaged: 5 seconds. */
+    public static final int CAMOUFLAGE_DELAY = 100;
+    /** The player fades out over this many ticks at the end of the delay: the last 2 seconds. */
+    public static final int CAMOUFLAGE_FADE = 40;
     /** A camouflaged player is noticed by mobs from this share of the usual distance. */
     public static final double CAMOUFLAGE_MOB_SIGHT = 0.5;
     /** What the game itself already multiplies the distance by for an invisible entity in full armor. */
@@ -112,8 +114,8 @@ public class MalekiumArmorEvents {
 
     /**
      * Camouflage uses the game's own "invisible" flag. The game sends that flag to every client, mobs already
-     * see an invisible player less well, and the name tag and shadow go away with it. The client then draws a
-     * camouflaged player as a faint outline instead of nothing, see {@code client.CamouflageRenderer}.
+     * see an invisible player less well, and the name tag and shadow go away with it. The client draws the
+     * fade and then a faint outline instead of nothing, see {@code client.CamouflageRenderer}.
      */
     private static void updateCamouflage(Player player) {
         Stillness stillness = STILLNESS.computeIfAbsent(player, key -> new Stillness());
@@ -144,6 +146,14 @@ public class MalekiumArmorEvents {
         }
     }
 
+    /**
+     * How far the fade is after standing still for that many ticks: 0 is fully visible, 1 is camouflaged.
+     * The client counts the ticks itself for every player it sees, so the fade needs no extra network traffic.
+     */
+    public static float camouflageProgress(int stillTicks) {
+        return Math.clamp((stillTicks - (CAMOUFLAGE_DELAY - CAMOUFLAGE_FADE)) / (float) CAMOUFLAGE_FADE, 0.0F, 1.0F);
+    }
+
     /** Server side: whether this player is camouflaged right now. */
     public static boolean isCamouflaged(Player player) {
         Stillness stillness = STILLNESS.get(player);
@@ -151,12 +161,11 @@ public class MalekiumArmorEvents {
     }
 
     /**
-     * Client side: whether this player should be drawn camouflaged. It goes by what the server sends to every
-     * client anyway: the invisible flag, the armor and the position. An invisibility potion on a player who walks
-     * around in the set does not count.
+     * Client side: whether this player stands the way camouflage needs. It goes by what the server sends to every
+     * client anyway: the armor, the position, the arm swing and the hurt flash.
      */
-    public static boolean looksCamouflaged(Player player) {
-        return player.isInvisible() && wearsFullSet(player)
+    public static boolean standsStillInFullSet(Player player) {
+        return wearsFullSet(player) && !player.swinging && player.hurtTime == 0
                 && player.getX() == player.xo && player.getY() == player.yo && player.getZ() == player.zo;
     }
 

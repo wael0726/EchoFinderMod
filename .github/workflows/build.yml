@@ -3,48 +3,7 @@ name: Render check
 on: [push]
 
 jobs:
-  probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-      - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x ./gradlew
-      - run: ./gradlew compileJava > compile.txt 2>&1 || true
-      - run: tail -n 120 compile.txt
-      - name: Dump signatures
-        run: |
-          find build/moddev -name '*.jar' > jars.txt
-          find ~/.gradle/caches -name '*.jar' | grep -E 'net\.neoforged' >> jars.txt
-          CP=$(tr '\n' ':' < jars.txt)
-          for c in 'net.minecraft.world.item.BundleItem' 'net.neoforged.neoforge.client.event.ClientChatReceivedEvent' 'net.neoforged.neoforge.client.event.ClientChatReceivedEvent$System' 'net.minecraft.client.renderer.Sheets' 'net.minecraft.server.level.ServerPlayerGameMode' 'net.neoforged.neoforge.client.event.RenderPlayerEvent' 'net.neoforged.neoforge.client.event.RenderNameTagEvent' 'net.minecraft.client.Screenshot' 'net.minecraft.world.RandomizableContainer' 'net.neoforged.neoforge.event.tick.ServerTickEvent$Post' 'net.minecraft.client.renderer.entity.EntityRenderer'; do
-            echo "======== $c"; javap -p -cp "$CP" "$c" 2>&1 || true
-          done > api.txt
-          for c in 'net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer' 'net.minecraft.client.renderer.ItemBlockRenderTypes' 'net.minecraft.client.renderer.entity.EntityRenderDispatcher' 'net.minecraft.world.item.BundleItem'; do
-            echo "======== CODE $c"; javap -c -p -cp "$CP" "$c" 2>&1 || true
-          done > bytecode.txt
-          for j in $(cat jars.txt); do unzip -l "$j" 2>/dev/null | grep -E 'assets/minecraft/(textures/item|models/item)/[a-z_]*bundle' || true; done > names.txt
-          mkdir -p extracted
-          for j in $(cat jars.txt); do unzip -o -q "$j" 'assets/minecraft/textures/item/bundle*' 'assets/minecraft/textures/item/*_bundle*' 'assets/minecraft/items/bundle.json' 'assets/minecraft/models/item/bundle*' -d extracted 2>/dev/null || true; done
-          find extracted -type f | head -100
-          wc -l api.txt bytecode.txt names.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: probe
-          retention-days: 1
-          path: |
-            api.txt
-            bytecode.txt
-            names.txt
-            compile.txt
-            extracted/
   render:
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -121,7 +80,6 @@ jobs:
           if-no-files-found: warn
 
   sounds:
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -133,3 +91,69 @@ jobs:
           name: ping_sounds
           retention-days: 14
           path: ping_sounds/
+
+  multiplayer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg
+      - name: Build once
+        run: ./gradlew classes
+      - name: Server and two clients
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          mkdir -p run-server
+          echo "eula=true" > run-server/eula.txt
+          printf '%s\n' 'online-mode=false' 'enforce-secure-profile=false' 'level-type=minecraft\:flat' 'generate-structures=false' 'difficulty=peaceful' 'spawn-animals=false' 'spawn-npcs=false' 'spawn-monsters=false' 'spawn-protection=0' 'max-tick-time=-1' 'view-distance=6' 'simulation-distance=6' 'gamemode=survival' 'motd=mptest' > run-server/server.properties
+          ./gradlew runMpserver > server_console.log 2>&1 &
+          for i in $(seq 1 120); do grep -q 'Done (' server_console.log && break; sleep 4; done
+          grep 'Done (' server_console.log || { tail -n 120 server_console.log; exit 1; }
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runViewer > viewer_console.log 2>&1 &
+          sleep 45
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runActor > actor_console.log 2>&1 &
+          for i in $(seq 1 300); do [ -f run-server/mp_done.txt ] && break; sleep 5; done
+          sleep 25
+          pkill java || true
+          sleep 3
+          ls -la run-server run-viewer run-actor || true
+          grep -E "joined the game|left the game|lost connection|Disconnect" server_console.log || true
+          tail -n 25 viewer_console.log || true
+          tail -n 25 actor_console.log || true
+          cat run-server/mp_report.txt
+      - name: Make clip
+        if: always()
+        run: |
+          cd run-viewer
+          if [ -d frames_mp ]; then
+            PAL="split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5"
+            ffmpeg -y -loglevel error -framerate "$(cat fps_mp.txt)" -i frames_mp/f%05d.png -r 30 -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart mp_camouflage_seen_by_other_player.mp4
+            ffmpeg -y -loglevel error -i mp_camouflage_seen_by_other_player.mp4 -vf "fps=20,scale=640:-2:flags=lanczos,$PAL" mp_camouflage_seen_by_other_player.gif
+            ffmpeg -y -loglevel error -i mp_camouflage_seen_by_other_player.mp4 -vf "crop=300:300:277:90,select='not(mod(n\,10))',scale=200:200,tile=8x4" -frames:v 1 mp_camouflage_sheet.png
+            rm -rf frames_mp
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mptest
+          retention-days: 14
+          path: |
+            run-viewer/*.png
+            run-viewer/*.mp4
+            run-viewer/*.gif
+            run-viewer/*.txt
+            run-viewer/logs/latest.log
+            run-actor/*.png
+            run-actor/logs/latest.log
+            run-server/mp_report.txt
+            run-server/logs/latest.log
+            run-*/crash-reports/
+            *_console.log
+          if-no-files-found: warn
