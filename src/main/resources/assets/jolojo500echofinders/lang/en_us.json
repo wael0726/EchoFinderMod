@@ -15,15 +15,20 @@
   "item.jolojo500echofinders.malekiumboots": "Malekium Boots",
 
   "item.jolojo500echofinders.echofinder": "Echo Finder",
-  "item.jolojo500echofinders.echofinder.tooltip": "Right-click to send an echo that reveals nearby Malekium ore",
+  "item.jolojo500echofinders.echofinder.tooltip": "Right-click to send an echo that reveals what it is tuned to",
+  "item.jolojo500echofinders.echofinder.tooltip.target": "Tuned to: %s",
+  "item.jolojo500echofinders.echofinder.target.malekium": "Malekium Ore",
   "item.jolojo500echofinders.echofinder.tooltip.legend": "White: your level, yellow: above, orange: below",
-  "message.jolojo500echofinders.echofinder.found": "Echo: %s ore found within %s blocks",
-  "message.jolojo500echofinders.echofinder.none": "No echo within %s blocks",
+  "message.jolojo500echofinders.echofinder.found": "Echo: %s x %s within %s blocks",
+  "message.jolojo500echofinders.echofinder.none": "No echo of %s within %s blocks",
+  "subtitles.jolojo500echofinders.echo_finder_answer": "Echo Finder answers",
 
 
   "block.jolojo500echofinders.malekiumblock": "Malekium Block",
   "block.jolojo500echofinders.oreblock": "Malekium Ore",
   "block.jolojo500echofinders.deepslatemalekium": "Malekium DeepSlate Ore",
+  "block.jolojo500echofinders.echo_calibrator": "Echo Calibrator",
+  "container.jolojo500echofinders.echo_calibrator": "Echo Calibrator",
 
   "creativetab.jolojo500echofinders.malekium_items": "Malekium Items",
   "creativetab.jolojo500echofinders.malekium_blocks": "Malekium Blocks"

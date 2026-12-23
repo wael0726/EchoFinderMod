@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "M": "jolojo500echofinders:ingot",
+    "D": "minecraft:cobbled_deepslate"
+  },
+  "pattern": [
+    "A A",
+    "MDM",
+    "DDD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jolojo500echofinders:echo_calibrator"
+  }
+}

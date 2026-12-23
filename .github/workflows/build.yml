@@ -3,51 +3,7 @@ name: Render check
 on: [push]
 
 jobs:
-  probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '25'
-          distribution: 'temurin'
-      - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x ./gradlew
-      - run: ./gradlew compileJava > compile.txt 2>&1 || true
-      - run: tail -n 120 compile.txt
-      - name: Dump signatures
-        run: |
-          find build/moddev -name '*.jar' > jars.txt
-          find ~/.gradle/caches -name '*.jar' | grep -E 'net\.neoforged' >> jars.txt
-          CP=$(tr '\n' ':' < jars.txt)
-          for c in 'net.minecraft.world.level.block.BaseEntityBlock' 'net.minecraft.world.level.block.state.BlockBehaviour' 'net.minecraft.world.level.block.state.BlockBehaviour$Properties' 'net.minecraft.world.level.block.Block' 'net.minecraft.world.level.block.entity.BlockEntity' 'net.minecraft.world.level.block.entity.BaseContainerBlockEntity' 'net.minecraft.world.level.block.entity.BlockEntityType' 'net.minecraft.world.level.block.entity.BlockEntityTicker' 'net.minecraft.world.ContainerHelper' 'net.minecraft.world.Containers' 'net.minecraft.world.Container' 'net.minecraft.world.MenuProvider' 'net.minecraft.world.inventory.AbstractContainerMenu' 'net.minecraft.world.inventory.Slot' 'net.minecraft.world.inventory.MenuType' 'net.minecraft.world.inventory.MenuType$MenuSupplier' 'net.minecraft.world.inventory.ContainerData' 'net.minecraft.client.gui.screens.Screen' 'net.minecraft.client.gui.screens.inventory.AbstractContainerScreen' 'net.minecraft.client.gui.screens.MenuScreens' 'net.neoforged.neoforge.client.event.RegisterMenuScreensEvent' 'net.neoforged.neoforge.common.extensions.IMenuTypeExtension' 'net.neoforged.neoforge.network.IContainerFactory' 'net.minecraft.core.Holder' 'net.minecraft.core.Holder$Reference' 'net.minecraft.core.Registry' 'net.minecraft.core.HolderLookup' 'net.minecraft.core.HolderGetter' 'net.minecraft.core.DefaultedRegistry' 'net.minecraft.world.item.Item' 'net.minecraft.world.item.Item$TooltipContext' 'net.minecraft.world.item.ItemStack' 'net.minecraft.world.item.BlockItem' 'net.minecraft.tags.TagKey' 'net.minecraft.sounds.SoundEvent' 'net.minecraft.world.level.Level' 'net.minecraft.world.level.LevelAccessor' 'net.minecraft.world.InteractionResult' 'net.minecraft.world.entity.player.Player' 'net.minecraft.server.level.ServerPlayer' 'net.minecraft.world.entity.LivingEntity' 'net.minecraft.network.codec.ByteBufCodecs' 'net.minecraft.world.level.storage.ValueInput' 'net.minecraft.world.level.storage.ValueOutput' 'net.minecraft.world.level.block.state.BlockState' 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' 'net.neoforged.neoforge.registries.DeferredRegister' 'net.neoforged.neoforge.registries.DeferredRegister$Blocks' 'net.minecraft.world.entity.player.Inventory' 'net.minecraft.world.SimpleContainer'; do
-            echo "======== $c"; javap -p -cp "$CP" "$c" 2>&1 || true
-          done > api.txt
-          for c in 'net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity' 'net.minecraft.world.level.block.AbstractFurnaceBlock' 'net.minecraft.world.level.block.FurnaceBlock' 'net.minecraft.world.level.block.entity.FurnaceBlockEntity' 'net.minecraft.world.level.block.entity.BaseContainerBlockEntity' 'net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen' 'net.minecraft.client.gui.screens.inventory.BrewingStandScreen' 'net.minecraft.client.gui.screens.inventory.AbstractContainerScreen' 'net.minecraft.world.inventory.BrewingStandMenu' 'net.minecraft.world.level.block.entity.BrewingStandBlockEntity' 'net.minecraft.world.level.block.BrewingStandBlock'; do
-            echo "======== 'net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity' 'net.minecraft.world.level.block.AbstractFurnaceBlock' 'net.minecraft.world.level.block.FurnaceBlock' 'net.minecraft.world.level.block.entity.FurnaceBlockEntity' 'net.minecraft.world.level.block.entity.BaseContainerBlockEntity' 'net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen' 'net.minecraft.client.gui.screens.inventory.BrewingStandScreen' 'net.minecraft.client.gui.screens.inventory.AbstractContainerScreen' 'net.minecraft.world.inventory.BrewingStandMenu' 'net.minecraft.world.level.block.entity.BrewingStandBlockEntity' 'net.minecraft.world.level.block.BrewingStandBlock' $c"; javap -c -p -cp "$CP" "$c" 2>&1 || true
-          done > bytecode.txt
-          for j in $(cat jars.txt); do unzip -l "$j" 2>/dev/null | grep -E 'client/gui/GuiGraphics|tags/ItemTags|sounds/SoundEvents' || true; done > names.txt
-          for c in net.minecraft.tags.ItemTags net.minecraft.sounds.SoundEvents; do javap -p -cp "$CP" "$c" 2>&1 | grep -E 'HEAD_ARMOR|SCULK_CLICKING|AMETHYST_BLOCK_CHIME|AMETHYST_BLOCK_STEP|AMETHYST_BLOCK_RESONATE' || true; done >> names.txt
-          for c in $(grep -oE 'net/minecraft/client/gui/GuiGraphics[A-Za-z]*\.class' names.txt | sort -u | sed 's/\.class//; s#/#.#g'); do
-            echo "======== $c"; javap -p -cp "$CP" "$c" 2>&1 || true
-          done >> api.txt
-          version_url=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.versions[] | select(.id == "26.3") | .url')
-          index_url=$(curl -fsSL "$version_url" | jq -r '.assetIndex.url')
-          curl -fsSL "$index_url" | jq -r '.objects | keys[] | select(test("sounds/block/amethyst/step1[0-9]"))' >> names.txt || true
-          wc -l api.txt bytecode.txt names.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: probe
-          retention-days: 1
-          path: |
-            api.txt
-            bytecode.txt
-            names.txt
-            compile.txt
   render:
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -113,6 +69,7 @@ jobs:
           retention-days: 14
           path: |
             run/*.png
+            run/*.txt
             run/*.mp4
             run/*.gif
             run/logs/latest.log

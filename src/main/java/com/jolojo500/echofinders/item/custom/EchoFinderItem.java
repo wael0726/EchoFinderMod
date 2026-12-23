@@ -2,8 +2,8 @@ package com.jolojo500.echofinders.item.custom;
 
 import com.jolojo500.echofinders.component.EchoPing;
 import com.jolojo500.echofinders.component.ModDataComponents;
-import com.jolojo500.echofinders.radar.EchoScanner;
-import com.jolojo500.echofinders.util.ModTags;
+import com.jolojo500.echofinders.radar.EchoTuning;
+import com.jolojo500.echofinders.sound.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -50,22 +50,24 @@ public class EchoFinderItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level instanceof ServerLevel serverLevel) {
-            List<BlockPos> targets = EchoScanner.scan(serverLevel, player.blockPosition(), RANGE, MAX_TARGETS,
-                    state -> state.is(ModTags.Blocks.ECHO_FINDER_TARGETS));
+            // Malekium ore, or whatever an Echo Calibrator tuned this finder to.
+            List<BlockPos> targets = EchoTuning.forFinder(stack).find(serverLevel, player, RANGE, MAX_TARGETS);
 
             // The component is synced to the client, where the special model renderer draws it on the dial.
             stack.set(ModDataComponents.ECHO_PING, new EchoPing(targets, level.getGameTime(), targets.isEmpty() ? EMPTY_PING_LIFETIME : PING_LIFETIME));
 
-            // Two vanilla sounds layered: the sculk sensor's click for the ping going out and the amethyst
-            // chime for the answer. Lower pitched when nothing answered.
-            float pitch = targets.isEmpty() ? 0.6F : 1.4F;
+            // Two sounds layered: the sculk sensor's click for the ping going out, and an amethyst sound for
+            // the answer. A ping that found nothing gets a low click and a low, quiet chime instead.
+            boolean found = !targets.isEmpty();
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SCULK_CLICKING,
-                    SoundSource.PLAYERS, 0.8F, targets.isEmpty() ? 0.7F : 1.1F);
-            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME,
-                    SoundSource.PLAYERS, 1.0F, pitch);
-            player.sendOverlayMessage(targets.isEmpty()
-                    ? Component.translatable("message.jolojo500echofinders.echofinder.none", RANGE)
-                    : Component.translatable("message.jolojo500echofinders.echofinder.found", targets.size(), RANGE));
+                    SoundSource.PLAYERS, 0.8F, found ? 1.1F : 0.7F);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    found ? ModSounds.ECHO_FINDER_ANSWER.get() : SoundEvents.AMETHYST_BLOCK_CHIME,
+                    SoundSource.PLAYERS, 1.0F, found ? 1.4F : 0.6F);
+            Component what = EchoTuning.targetName(stack);
+            player.sendOverlayMessage(found
+                    ? Component.translatable("message.jolojo500echofinders.echofinder.found", targets.size(), what, RANGE)
+                    : Component.translatable("message.jolojo500echofinders.echofinder.none", what, RANGE));
             player.getCooldowns().addCooldown(stack, COOLDOWN);
         }
         // CONSUME = "the item did something" without the arm swing. The swing tips the dial away from the player,
@@ -92,6 +94,8 @@ public class EchoFinderItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
         tooltipAdder.accept(Component.translatable("item.jolojo500echofinders.echofinder.tooltip").withStyle(ChatFormatting.GRAY));
+        tooltipAdder.accept(Component.translatable("item.jolojo500echofinders.echofinder.tooltip.target",
+                EchoTuning.targetName(stack).copy().withStyle(ChatFormatting.AQUA)).withStyle(ChatFormatting.GRAY));
         tooltipAdder.accept(Component.translatable("item.jolojo500echofinders.echofinder.tooltip.legend").withStyle(ChatFormatting.DARK_GRAY));
     }
 }
