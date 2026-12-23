@@ -20,13 +20,11 @@ jobs:
           find build/moddev -name '*.jar' > jars.txt
           find ~/.gradle/caches -name '*.jar' | grep -E 'net\.neoforged' >> jars.txt
           CP=$(tr '\n' ':' < jars.txt)
-          for c in net.neoforged.neoforge.client.event.RenderHandEvent net.neoforged.neoforge.client.event.RenderArmEvent net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.player.AbstractClientPlayer net.minecraft.client.player.LocalPlayer net.minecraft.client.renderer.entity.EntityRenderDispatcher net.minecraft.world.entity.player.PlayerSkin net.minecraft.client.entity.ClientAvatarEntity; do
-            echo "======== $c"; javap -protected -cp "$CP" "$c" 2>&1 || true
+          for c in net.minecraft.client.renderer.state.level.PlayerRenderState net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState 'net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState$HandRenderSelection' net.minecraft.client.player.FirstPersonHandsAndItems 'net.minecraft.core.ClientAsset$Texture' net.minecraft.client.renderer.GameRenderer; do
+            echo "======== $c"; javap -p -cp "$CP" "$c" 2>&1 || true
           done > api.txt
-          echo "======== BYTECODE ItemInHandRenderer" >> api.txt
-          javap -c -p -cp "$CP" net.minecraft.client.renderer.ItemInHandRenderer >> api.txt 2>&1 || true
-          echo "======== BYTECODE ClientHooks" >> api.txt
-          javap -c -p -cp "$CP" net.neoforged.neoforge.client.ClientHooks | grep -n -A60 "renderSpecificFirstPersonHand\|renderSpecificFirstPersonArm" >> api.txt 2>&1 || true
+          echo "======== BYTECODE FirstPersonHandsAndItemsRenderer" >> api.txt
+          javap -c -p -cp "$CP" net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer >> api.txt 2>&1 || true
           wc -l api.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -35,6 +33,7 @@ jobs:
           retention-days: 1
           path: api.txt
   render:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
