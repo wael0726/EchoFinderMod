@@ -47,6 +47,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModBlocks.MALEKIUM_BLOCK.get());
                         output.accept(ModBlocks.MALEKIUM_ORE_BLOCK.get());
                         output.accept(ModBlocks.MALEKIUM_DEEPSLATE_BLOCK.get());
+                        output.accept(ModBlocks.ECHO_CALIBRATOR.get());
                     })
                     .build());
 

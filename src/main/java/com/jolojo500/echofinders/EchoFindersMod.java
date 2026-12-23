@@ -1,9 +1,12 @@
 package com.jolojo500.echofinders;
 
 import com.jolojo500.echofinders.block.ModBlocks;
+import com.jolojo500.echofinders.block.entity.ModBlockEntities;
 import com.jolojo500.echofinders.component.ModDataComponents;
 import com.jolojo500.echofinders.item.ModCreativeModeTabs;
 import com.jolojo500.echofinders.item.ModItems;
+import com.jolojo500.echofinders.menu.ModMenuTypes;
+import com.jolojo500.echofinders.sound.ModSounds;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,6 +36,9 @@ public class EchoFindersMod {
         ModItems.ITEMS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModDataComponents.DATA_COMPONENT_TYPES.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        ModMenuTypes.MENUS.register(modEventBus);
+        ModSounds.SOUND_EVENTS.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in.
         NeoForge.EVENT_BUS.register(this);

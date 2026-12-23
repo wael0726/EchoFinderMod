@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jolojo500echofinders:echo_calibrator"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jolojo500echofinders:blocks/echo_calibrator"
+}
