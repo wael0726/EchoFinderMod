@@ -2,6 +2,18 @@ package com.jolojo500.echofinders.client;
 
 import com.jolojo500.echofinders.EchoFindersMod;
 import com.jolojo500.echofinders.block.ModBlocks;
+import com.jolojo500.echofinders.block.entity.EchoCalibratorBlockEntity;
+import com.jolojo500.echofinders.component.ModDataComponents;
+import com.jolojo500.echofinders.radar.EchoTuning;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.block.Blocks;
+import java.util.ArrayList;
+import java.util.List;
 import com.jolojo500.echofinders.item.ModItems;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
@@ -53,6 +65,14 @@ public class RenderSelfTest {
     private static final int RECORD_TO = PING + 215;
     private static final int LEFT_SETUP = RECORD_TO + 5;
     private static final int LEFT_SHOT = LEFT_SETUP + 60;
+    private static final int CAL_SETUP = LEFT_SHOT + 5;
+    private static final int CAL_FILL = CAL_SETUP + 16;
+    private static final int CAL_OPEN = CAL_SETUP + 32;
+    private static final int CAL_CLOSE = CAL_FILL + 112;
+    private static final int CAL_PING = CAL_CLOSE + 25;
+    private static final int CAL_END = CAL_PING + 50;
+    private static final StringBuffer REPORT = new StringBuffer();
+    private static volatile BlockPos calibratorPos;
     private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
 
     private static int titleFrames;
@@ -92,7 +112,7 @@ public class RenderSelfTest {
         if (!ENABLED || state == 0 || minecraft.player == null || minecraft.level == null) {
             return;
         }
-        if (minecraft.screen != null) {
+        if (minecraft.screen != null && (ticks < CAL_OPEN || ticks > CAL_CLOSE)) {
             minecraft.setScreen(null);
         }
         ticks++;
@@ -179,6 +199,108 @@ public class RenderSelfTest {
         }
         if (ticks == LEFT_SHOT) {
             write(minecraft.gameDirectory.toPath().resolve("left_hand.png"));
+        }
+        if (ticks == CAL_SETUP) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                ServerLevel level = player.serverLevel();
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                BlockPos origin = player.blockPosition();
+                BlockPos pos = BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(2.5)).add(0.0, -0.6, 0.0));
+                for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+                    level.setBlockAndUpdate(near, Blocks.AIR.defaultBlockState());
+                }
+                level.setBlockAndUpdate(pos, ModBlocks.ECHO_CALIBRATOR.get().defaultBlockState());
+                calibratorPos = pos;
+                level.setBlockAndUpdate(origin.offset(5, 1, 4), Blocks.DIAMOND_ORE.defaultBlockState());
+                level.setBlockAndUpdate(origin.offset(-12, 6, 9), Blocks.DIAMOND_ORE.defaultBlockState());
+                level.setBlockAndUpdate(origin.offset(3, -8, -15), Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState());
+            });
+        }
+        if (ticks == CAL_SETUP + 15) {
+            write(minecraft.gameDirectory.toPath().resolve("calibrator_block.png"));
+        }
+        if (ticks == CAL_FILL) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                EchoCalibratorBlockEntity calibrator = (EchoCalibratorBlockEntity) player.serverLevel().getBlockEntity(calibratorPos);
+                calibrator.setItem(EchoCalibratorBlockEntity.SLOT_FINDER, new ItemStack(ModItems.ECHO_FINDER.get()));
+                calibrator.setItem(EchoCalibratorBlockEntity.SLOT_SAMPLE, new ItemStack(Items.DIAMOND));
+                calibrator.setItem(EchoCalibratorBlockEntity.SLOT_SHARD, new ItemStack(Items.AMETHYST_SHARD, 4));
+            });
+        }
+        if (ticks == CAL_SETUP + 30) {
+            write(minecraft.gameDirectory.toPath().resolve("calibrator_block_working.png"));
+        }
+        if (ticks == CAL_OPEN) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                player.openMenu((MenuProvider) player.serverLevel().getBlockEntity(calibratorPos));
+            });
+        }
+        if (ticks == CAL_FILL + 55) {
+            REPORT.append("screen while tuning: ").append(minecraft.screen).append('\n');
+            write(minecraft.gameDirectory.toPath().resolve("calibrator_screen.png"));
+        }
+        if (ticks == CAL_FILL + 108) {
+            write(minecraft.gameDirectory.toPath().resolve("calibrator_screen_done.png"));
+        }
+        if (ticks == CAL_CLOSE) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                ServerLevel level = player.serverLevel();
+                player.closeContainer();
+                EchoCalibratorBlockEntity calibrator = (EchoCalibratorBlockEntity) level.getBlockEntity(calibratorPos);
+                ItemStack finder = calibrator.removeItemNoUpdate(EchoCalibratorBlockEntity.SLOT_FINDER);
+                REPORT.append("after tuning: finder sample = ").append(finder.get(ModDataComponents.ECHO_SAMPLE))
+                        .append(", shards left = ").append(calibrator.getItem(EchoCalibratorBlockEntity.SLOT_SHARD).getCount())
+                        .append(", sample left = ").append(calibrator.getItem(EchoCalibratorBlockEntity.SLOT_SAMPLE))
+                        .append(", block lit = ").append(level.getBlockState(calibratorPos)).append('\n');
+                player.setItemInHand(InteractionHand.MAIN_HAND, finder);
+                for (Item item : List.of(Items.DIAMOND, Items.RAW_IRON, Items.IRON_INGOT, Items.COAL, Items.REDSTONE, Items.LAPIS_LAZULI,
+                        Items.QUARTZ, Items.EMERALD, Items.RAW_COPPER, Items.GOLD_NUGGET, Items.NETHERITE_SCRAP, Items.NETHERITE_INGOT,
+                        Items.ANCIENT_DEBRIS, Items.DEEPSLATE_DIAMOND_ORE, Items.NETHER_QUARTZ_ORE, Items.IRON_HELMET, Items.TURTLE_HELMET,
+                        ModItems.MALEKIUM_HELMET.get(), ModItems.MALEKIUM.get(), ModItems.MALEKIUMINGOT.get(),
+                        ModBlocks.MALEKIUM_ORE_BLOCK.get().asItem(), ModBlocks.MALEKIUM_BLOCK.get().asItem(), Items.STICK, Items.STONE,
+                        Items.AMETHYST_SHARD, Items.IRON_CHESTPLATE, Items.CHEST)) {
+                    EchoTuning.Target target = EchoTuning.forSample(item);
+                    REPORT.append("sample ").append(BuiltInRegistries.ITEM.getKey(item)).append(" -> ");
+                    if (target == null) {
+                        REPORT.append("refused");
+                    } else if (target.helmet() != null) {
+                        REPORT.append("players wearing it");
+                    } else {
+                        List<String> blocks = new ArrayList<>();
+                        BuiltInRegistries.BLOCK.forEach(block -> {
+                            if (target.blocks().test(block.defaultBlockState())) {
+                                blocks.add(BuiltInRegistries.BLOCK.getKey(block).getPath());
+                            }
+                        });
+                        REPORT.append("blocks ").append(blocks);
+                    }
+                    REPORT.append('\n');
+                }
+                REPORT.append("iron helmet wearers near a lone player: ")
+                        .append(EchoTuning.forSample(Items.IRON_HELMET).find(level, player, 40, 32)).append('\n');
+            });
+        }
+        if (ticks == CAL_PING - 5) {
+            ItemStack held = minecraft.player.getMainHandItem();
+            REPORT.append("held: ").append(held).append('\n');
+            for (Component line : held.getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.NORMAL)) {
+                REPORT.append("tooltip: ").append(line.getString()).append('\n');
+            }
+        }
+        if (ticks == CAL_PING) {
+            minecraft.options.keyUse.setDown(true);
+        }
+        if (ticks == CAL_PING + 1) {
+            minecraft.options.keyUse.setDown(false);
+        }
+        if (ticks == CAL_END) {
+            write(minecraft.gameDirectory.toPath().resolve("tuned_ping.png"));
+            Files.writeString(minecraft.gameDirectory.toPath().resolve("selftest_report.txt"), REPORT.toString());
             WRITER.shutdown();
             WRITER.awaitTermination(2, TimeUnit.MINUTES);
             minecraft.stop();

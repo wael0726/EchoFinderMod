@@ -1,6 +1,7 @@
 package com.jolojo500.echofinders.block;
 
 import com.jolojo500.echofinders.EchoFindersMod;
+import com.jolojo500.echofinders.block.custom.EchoCalibratorBlock;
 import com.jolojo500.echofinders.item.ModItems;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
@@ -29,6 +30,12 @@ public class ModBlocks {
     public static final DeferredBlock<Block> MALEKIUM_BLOCK = registerBlock("malekiumblock",
             () -> new Block(BlockBehaviour.Properties.of()
                     .strength(4f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST)));
+
+    public static final DeferredBlock<EchoCalibratorBlock> ECHO_CALIBRATOR = registerBlock("echo_calibrator",
+            () -> new EchoCalibratorBlock(BlockBehaviour.Properties.of()
+                    .strength(3.5f).requiresCorrectToolForDrops().sound(SoundType.SCULK_CATALYST)
+                    // Glows while it is tuning a finder.
+                    .lightLevel(state -> state.getValue(EchoCalibratorBlock.LIT) ? 7 : 0)));
 
 
     private static <T extends Block> DeferredBlock<T> registerBlock(String name, Supplier<T> block) {

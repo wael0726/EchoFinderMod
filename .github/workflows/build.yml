@@ -68,6 +68,7 @@ jobs:
           retention-days: 14
           path: |
             run/*.png
+            run/*.txt
             run/*.mp4
             run/*.gif
             run/logs/latest.log
