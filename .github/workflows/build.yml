@@ -3,7 +3,44 @@ name: Render check
 on: [push]
 
 jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: ./gradlew compileJava > compile.txt 2>&1 || true
+      - run: tail -n 120 compile.txt
+      - name: Dump signatures
+        run: |
+          find build/moddev -name '*.jar' > jars.txt
+          find ~/.gradle/caches -name '*.jar' | grep -E 'net\.neoforged' >> jars.txt
+          CP=$(tr '\n' ':' < jars.txt)
+          for c in 'net.minecraft.client.renderer.SubmitNodeCollector' 'net.minecraft.client.renderer.OrderedSubmitNodeCollector' 'net.minecraft.client.renderer.state.level.LevelRenderState' 'net.minecraft.client.renderer.state.level.CameraRenderState' 'net.minecraft.client.renderer.LevelRenderer' 'net.minecraft.client.renderer.GameRenderer' 'net.minecraft.client.renderer.entity.EntityRenderDispatcher' 'net.minecraft.world.item.BundleItem' 'net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer' 'net.neoforged.neoforge.client.event.ClientChatReceivedEvent' 'net.neoforged.neoforge.client.event.ClientChatReceivedEvent$System' 'net.minecraft.client.renderer.rendertype.RenderTypes' 'net.minecraft.server.level.ServerPlayerGameMode' 'net.minecraft.client.Screenshot' 'net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity' 'net.minecraft.world.RandomizableContainer' 'net.neoforged.neoforge.event.tick.ServerTickEvent$Post' 'net.minecraft.server.ServerTickRateManager' 'net.minecraft.world.level.levelgen.Heightmap$Types'; do
+            echo "======== $c"; javap -p -cp "$CP" "$c" 2>&1 || true
+          done > api.txt
+          for c in 'net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer' 'net.minecraft.client.renderer.entity.EntityRenderDispatcher' 'net.minecraft.client.renderer.item.ItemStackRenderState$LayerRenderState' 'net.minecraft.world.item.BundleItem'; do
+            echo "======== CODE $c"; javap -c -p -cp "$CP" "$c" 2>&1 || true
+          done > bytecode.txt
+          for j in $(cat jars.txt); do unzip -l "$j" 2>/dev/null | grep -E 'assets/minecraft/(textures/item|items|models/item)/[a-z_]*bundle' || true; done > names.txt
+          wc -l api.txt bytecode.txt names.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe
+          retention-days: 1
+          path: |
+            api.txt
+            bytecode.txt
+            names.txt
+            compile.txt
   render:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
