@@ -24,7 +24,9 @@ public class ModArmorMaterials {
                 attribute.put(ArmorItem.Type.LEGGINGS, 6);
                 attribute.put(ArmorItem.Type.CHESTPLATE, 8);
                 attribute.put(ArmorItem.Type.HELMET, 3);
-            }), 16, 2f, 0.1f, () -> ModItems.MALEKIUM.get());
+            }), 16, 2f,
+            // No knockback resistance here: every piece gets its own amount in event/MalekiumArmorEvents.
+            0f, () -> ModItems.MALEKIUM.get());
 
 
     private static Holder<ArmorMaterial> register(String name, EnumMap<ArmorItem.Type, Integer> typeProtection,
