@@ -1,38 +1,18 @@
 {
-  "parent": "minecraft:builtin/entity",
+  "loader": "neoforge:separate_transforms",
   "gui_light": "front",
-  "textures": {
-    "particle": "jolojo500echofinders:item/echo_finder"
+  "base": {
+    "parent": "jolojo500echofinders:item/echofinder_dial"
   },
-  "display": {
+  "perspectives": {
+    "gui": {
+      "parent": "jolojo500echofinders:item/echofinder_icon"
+    },
     "ground": {
-      "rotation": [0, 0, 0],
-      "translation": [0, 2, 0],
-      "scale": [0.5, 0.5, 0.5]
-    },
-    "head": {
-      "rotation": [0, 180, 0],
-      "translation": [0, 13, 7],
-      "scale": [1, 1, 1]
-    },
-    "thirdperson_righthand": {
-      "rotation": [0, 0, 0],
-      "translation": [0, 3, 1],
-      "scale": [0.55, 0.55, 0.55]
-    },
-    "firstperson_righthand": {
-      "rotation": [0, 0, 0],
-      "translation": [-0.45, 6.0, 1.12],
-      "scale": [0.37, 0.37, 0.37]
-    },
-    "firstperson_lefthand": {
-      "rotation": [0, 0, 0],
-      "translation": [-0.45, 6.0, 1.12],
-      "scale": [0.37, 0.37, 0.37]
+      "parent": "jolojo500echofinders:item/echofinder_icon"
     },
     "fixed": {
-      "rotation": [0, 180, 0],
-      "scale": [1, 1, 1]
+      "parent": "jolojo500echofinders:item/echofinder_icon"
     }
   }
 }

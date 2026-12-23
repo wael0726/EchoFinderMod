@@ -28,6 +28,8 @@ public class EchoFinderItem extends Item {
     public static final int MAX_TARGETS = 32;
     /** How long (in ticks) a ping stays on the dial. */
     public static final int PING_LIFETIME = 200;
+    /** How long (in ticks) a ping that found nothing stays: long enough to see the echo leave and the centre dot fade. */
+    public static final int EMPTY_PING_LIFETIME = 60;
     /** Ticks before the finder can ping again. */
     public static final int COOLDOWN = 40;
 
@@ -43,7 +45,7 @@ public class EchoFinderItem extends Item {
                     state -> state.is(ModTags.Blocks.ECHO_FINDER_TARGETS));
 
             // The component is synced to the client, where the item renderer draws it on the dial.
-            stack.set(ModDataComponents.ECHO_PING, new EchoPing(targets, level.getGameTime(), PING_LIFETIME));
+            stack.set(ModDataComponents.ECHO_PING, new EchoPing(targets, level.getGameTime(), targets.isEmpty() ? EMPTY_PING_LIFETIME : PING_LIFETIME));
 
             // Two vanilla sounds layered: the sculk sensor's click for the ping going out and the amethyst
             // chime for the answer. Lower pitched when nothing answered.
