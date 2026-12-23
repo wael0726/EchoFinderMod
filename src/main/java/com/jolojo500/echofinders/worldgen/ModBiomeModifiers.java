@@ -26,8 +26,11 @@ public class ModBiomeModifiers {
                 //GenerationStep.Decoration.UNDERGROUND_ORES));
 
         // Biomes individuels
+        // Plains is switched off so the ore only spawns in the Deep Dark. To bring it back, uncomment it here and
+        // add "minecraft:plains" back to src/generated/resources/.../neoforge/biome_modifier/oreblock.json
+        // (or run the data generator, which rewrites that file from this code).
         context.register(ADD_MALEKIUM_ORE, new BiomeModifiers.AddFeaturesBiomeModifier(
-                 HolderSet.direct(biomes.getOrThrow(Biomes.PLAINS), biomes.getOrThrow(Biomes.DEEP_DARK)),
+                 HolderSet.direct(/* biomes.getOrThrow(Biomes.PLAINS), */ biomes.getOrThrow(Biomes.DEEP_DARK)),
                  HolderSet.direct(placedFeatures.getOrThrow(ModPlacedFeatures.MALEKIUM_ORE_PLACED_KEY)),
                  GenerationStep.Decoration.UNDERGROUND_ORES));
 
