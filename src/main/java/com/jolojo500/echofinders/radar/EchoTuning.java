@@ -110,11 +110,13 @@ public final class EchoTuning {
             Block block = blockItem.getBlock();
             Holder<Block> holder = block.builtInRegistryHolder();
             holder.tags().filter(tag -> isOreTag(tag.location())).forEach(oreTags::add);
-            if (oreTags.isEmpty()) {
+            if (oreTags.isEmpty() && (holder.is(ALL_ORES) || holder.is(ModTags.Blocks.ECHO_FINDER_TARGETS))) {
                 // An ore without a tag of its own: look for exactly that block.
-                return holder.is(ALL_ORES) || holder.is(ModTags.Blocks.ECHO_FINDER_TARGETS) ? new Target(state -> state.is(block), null) : null;
+                return new Target(state -> state.is(block), null);
             }
-        } else {
+        }
+        if (oreTags.isEmpty()) {
+            // Not an ore block: go by the item's name. (Redstone dust is a "block item" too, it places the wire.)
             Set<String> materials = new LinkedHashSet<>();
             item.tags().forEach(tag -> {
                 for (String prefix : MATERIAL_TAGS) {
@@ -132,9 +134,9 @@ public final class EchoTuning {
                     oreTags.add(tag);
                 }
             }
-            if (oreTags.isEmpty()) {
-                return null;
-            }
+        }
+        if (oreTags.isEmpty()) {
+            return null;
         }
         List<TagKey<Block>> tags = List.copyOf(oreTags);
         return new Target(state -> {
