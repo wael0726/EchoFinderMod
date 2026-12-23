@@ -59,9 +59,9 @@ Malekium armor
 - Leggings: faster sneaking, 65% of walking speed instead of 30%. Swift Sneak III alone gives 75%.
 - Helmet: hides what you carry from Echo Finders, and turns the Darkness effect into a short flicker.
   Darkness of level II and up is not changed.
-- Full set: stand still for 1.5 seconds and you are camouflaged. Other players see only a faint outline of your body,
-  without armor, held items, name tag or shadow, and mobs notice you from half as far. Looking around keeps it.
-  Moving, swinging your arm or getting hurt ends it.
+- Full set: stand still for 5 seconds and you are camouflaged. You fade out over the last 2 of them. Other players
+  then see only a faint outline of your body, without armor, held items, name tag or shadow, and mobs notice you from
+  half as far. Looking around keeps it. Moving, swinging your arm or getting hurt ends it.
 
 All the numbers are constants at the top of `event/MalekiumArmorEvents.java`. The outline is drawn by
 `client/CamouflageRenderer.java`.
