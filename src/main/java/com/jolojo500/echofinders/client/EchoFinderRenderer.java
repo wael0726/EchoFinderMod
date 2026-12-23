@@ -25,8 +25,9 @@ import org.joml.Matrix4f;
  * <p>
  * How the pieces fit together (all three are needed, miss one and nothing shows up):
  * <ol>
- *   <li>{@code models/item/echofinder.json} has the parent {@code builtin/entity}. That is what tells the game
- *       "do not draw this item yourself, ask its custom renderer".</li>
+ *   <li>{@code models/item/echofinder_dial.json} has the parent {@code builtin/entity}. That is what tells the game
+ *       "do not draw this item yourself, ask its custom renderer". {@code models/item/echofinder.json} picks
+ *       between that model (in a hand) and a plain icon (inventory, hotbar, dropped, item frame).</li>
  *   <li>{@link ClientEvents#registerClientExtensions} tells NeoForge that this class is that custom renderer.</li>
  *   <li>Because the item's own model is now empty, the texture lives in a second model,
  *       {@code models/item/echofinder_base.json}, which {@link ClientEvents#registerAdditionalModels} loads
