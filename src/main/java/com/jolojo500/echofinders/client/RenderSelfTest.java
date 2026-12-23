@@ -12,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
 import java.util.List;
 import com.jolojo500.echofinders.item.ModItems;
@@ -256,7 +257,7 @@ public class RenderSelfTest {
                 REPORT.append("after tuning: finder sample = ").append(finder.get(ModDataComponents.ECHO_SAMPLE))
                         .append(", shards left = ").append(calibrator.getItem(EchoCalibratorBlockEntity.SLOT_SHARD).getCount())
                         .append(", sample left = ").append(calibrator.getItem(EchoCalibratorBlockEntity.SLOT_SAMPLE))
-                        .append(", block lit = ").append(level.getBlockState(calibratorPos)).append('\n');
+                        .append(", block = ").append(level.getBlockState(calibratorPos)).append('\n');
                 player.setItemInHand(InteractionHand.MAIN_HAND, finder);
                 for (Item item : List.of(Items.DIAMOND, Items.RAW_IRON, Items.IRON_INGOT, Items.COAL, Items.REDSTONE, Items.LAPIS_LAZULI,
                         Items.QUARTZ, Items.EMERALD, Items.RAW_COPPER, Items.GOLD_NUGGET, Items.NETHERITE_SCRAP, Items.NETHERITE_INGOT,
@@ -298,9 +299,26 @@ public class RenderSelfTest {
         if (ticks == CAL_PING + 1) {
             minecraft.options.keyUse.setDown(false);
         }
+        // Breaking the calibrator must drop what is in it (a diamond and three shards are left).
+        if (ticks == CAL_PING + 44) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                player.serverLevel().destroyBlock(calibratorPos, false);
+            });
+        }
+        if (ticks == CAL_PING + 48) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                List<String> dropped = new ArrayList<>();
+                for (ItemEntity entity : player.serverLevel().getEntitiesOfClass(ItemEntity.class, new AABB(calibratorPos).inflate(3.0))) {
+                    dropped.add(entity.getItem().toString());
+                }
+                REPORT.append("dropped when broken: ").append(dropped).append('\n');
+            });
+        }
         if (ticks == CAL_END) {
-            write(minecraft.gameDirectory.toPath().resolve("tuned_ping.png"));
             Files.writeString(minecraft.gameDirectory.toPath().resolve("selftest_report.txt"), REPORT.toString());
+            write(minecraft.gameDirectory.toPath().resolve("tuned_ping.png"));
             WRITER.shutdown();
             WRITER.awaitTermination(2, TimeUnit.MINUTES);
             minecraft.stop();

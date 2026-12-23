@@ -98,12 +98,12 @@ public class EchoCalibratorBlockEntity extends BaseContainerBlockEntity {
             return false;
         }
         Holder<Item> current = finder.get(ModDataComponents.ECHO_SAMPLE);
-        return current == null || !sample.is(current);
+        return current == null || current.value() != sample.getItem();
     }
 
     private void finishTuning() {
         ItemStack finder = items.get(SLOT_FINDER);
-        finder.set(ModDataComponents.ECHO_SAMPLE, items.get(SLOT_SAMPLE).getItemHolder());
+        finder.set(ModDataComponents.ECHO_SAMPLE, items.get(SLOT_SAMPLE).getItem().builtInRegistryHolder());
         // An echo of the old target would be misleading on a finder that now looks for something else.
         finder.remove(ModDataComponents.ECHO_PING);
         items.get(SLOT_SHARD).shrink(1);
