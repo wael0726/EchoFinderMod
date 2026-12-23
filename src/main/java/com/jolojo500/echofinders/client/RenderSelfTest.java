@@ -2,6 +2,18 @@ package com.jolojo500.echofinders.client;
 
 import com.jolojo500.echofinders.EchoFindersMod;
 import com.jolojo500.echofinders.block.ModBlocks;
+import com.jolojo500.echofinders.event.MalekiumArmorEvents;
+import net.minecraft.client.CameraType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import com.jolojo500.echofinders.block.entity.EchoCalibratorBlockEntity;
 import com.jolojo500.echofinders.component.ModDataComponents;
 import com.jolojo500.echofinders.radar.EchoTuning;
@@ -72,6 +84,8 @@ public class RenderSelfTest {
     private static final int CAL_CLOSE = CAL_FILL + 112;
     private static final int CAL_PING = CAL_CLOSE + 25;
     private static final int CAL_END = CAL_PING + 50;
+    private static final int ARMOR = CAL_END;
+    private static final int ARMOR_END = ARMOR + 112;
     private static final StringBuffer REPORT = new StringBuffer();
     private static volatile BlockPos calibratorPos;
     private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
@@ -269,7 +283,7 @@ public class RenderSelfTest {
                     REPORT.append("sample ").append(BuiltInRegistries.ITEM.getKey(item)).append(" -> ");
                     if (target == null) {
                         REPORT.append("refused");
-                    } else if (target.helmet() != null) {
+                    } else if (target.worn() != null) {
                         REPORT.append("players wearing it");
                     } else {
                         List<String> blocks = new ArrayList<>();
@@ -316,13 +330,196 @@ public class RenderSelfTest {
                 REPORT.append("dropped when broken: ").append(dropped).append('\n');
             });
         }
-        if (ticks == CAL_END) {
-            Files.writeString(minecraft.gameDirectory.toPath().resolve("selftest_report.txt"), REPORT.toString());
+        if (ticks == ARMOR) {
             write(minecraft.gameDirectory.toPath().resolve("tuned_ping.png"));
+            minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                REPORT.append("no armor: knockback resistance = ").append(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE))
+                        .append(", sneaking speed = ").append(player.getAttributeValue(Attributes.SNEAKING_SPEED)).append('\n');
+                player.getInventory().clearContent();
+                player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.MALEKIUM_HELMET.get()));
+                player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.MALEKIUM_CHESTPLATE.get()));
+                player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.MALEKIUM_LEGGINGS.get()));
+                player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.MALEKIUM_BOOTS.get()));
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MALEKIUM_SWORD.get()));
+                server.tickRateManager().setTickRate(5.0F);
+            });
+        }
+        if (ticks == ARMOR + 4) {
+            Files.createDirectories(minecraft.gameDirectory.toPath().resolve("frames_camo"));
+            frame = 0;
+            recording = "frames_camo";
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                REPORT.append("full set: knockback resistance = ").append(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE))
+                        .append(", sneaking speed = ").append(player.getAttributeValue(Attributes.SNEAKING_SPEED)).append('\n');
+            });
+        }
+        if (ticks == ARMOR + 14) {
+            write(minecraft.gameDirectory.toPath().resolve("camo_1_before.png"));
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                REPORT.append("before camouflage: invisible flag = ").append(player.isInvisible())
+                        .append(", camouflaged = ").append(MalekiumArmorEvents.isCamouflaged(player))
+                        .append(", share of the distance mobs see it from = ").append(player.getVisibilityPercent((Entity) null)).append('\n');
+            });
+        }
+        if (ticks == ARMOR + 55) {
+            write(minecraft.gameDirectory.toPath().resolve("camo_2_camouflaged_front.png"));
+            REPORT.append("client: invisible flag = ").append(minecraft.player.isInvisible())
+                    .append(", looks camouflaged = ").append(MalekiumArmorEvents.looksCamouflaged(minecraft.player)).append('\n');
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                REPORT.append("camouflaged: invisible flag = ").append(player.isInvisible())
+                        .append(", camouflaged = ").append(MalekiumArmorEvents.isCamouflaged(player))
+                        .append(", share of the distance mobs see it from = ").append(player.getVisibilityPercent((Entity) null)).append('\n');
+            });
+        }
+        if (ticks == ARMOR + 58) {
+            minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }
+        if (ticks == ARMOR + 66) {
+            write(minecraft.gameDirectory.toPath().resolve("camo_3_camouflaged_back.png"));
+        }
+        if (ticks == ARMOR + 68) {
+            minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }
+        // One step to the side ends the camouflage.
+        if (ticks == ARMOR + 80) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                player.teleportTo(player.getX() + 0.4, player.getY(), player.getZ());
+            });
+        }
+        if (ticks == ARMOR + 94) {
+            write(minecraft.gameDirectory.toPath().resolve("camo_4_after_moving.png"));
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                REPORT.append("after moving: invisible flag = ").append(player.isInvisible())
+                        .append(", camouflaged = ").append(MalekiumArmorEvents.isCamouflaged(player))
+                        .append(", share of the distance mobs see it from = ").append(player.getVisibilityPercent((Entity) null)).append('\n');
+            });
+        }
+        if (ticks == ARMOR + 100) {
+            recording = null;
+            Files.writeString(minecraft.gameDirectory.toPath().resolve("fps_camo.txt"),
+                    String.format(Locale.ROOT, "%.3f", frame * 20.0 / 96));
+            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                ServerLevel level = player.serverLevel();
+                server.tickRateManager().setTickRate(20.0F);
+                player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 260, 0));
+
+                for (Item item : List.of(Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.LEATHER_BOOTS, Items.ELYTRA,
+                        ModItems.MALEKIUM_HELMET.get(), ModItems.MALEKIUM_CHESTPLATE.get(), ModItems.MALEKIUM_LEGGINGS.get(),
+                        ModItems.MALEKIUM_BOOTS.get())) {
+                    EchoTuning.Target target = EchoTuning.forSample(item);
+                    REPORT.append("armor sample ").append(BuiltInRegistries.ITEM.getKey(item)).append(" -> ")
+                            .append(target == null ? "refused" : target.worn() != null ? "players wearing it" : "ore").append('\n');
+                }
+
+                FakePlayer carrier = FakePlayerFactory.getMinecraft(level);
+                carrier.getInventory().clearContent();
+                EchoTuning.Target diamonds = EchoTuning.forSample(Items.DIAMOND);
+                EchoTuning.Target iron = EchoTuning.forSample(Items.RAW_IRON);
+                EchoTuning.Target malekiumChest = EchoTuning.forSample(ModItems.MALEKIUM_CHESTPLATE.get());
+                EchoTuning.Target ironChest = EchoTuning.forSample(Items.IRON_CHESTPLATE);
+                rule("carries nothing | diamond finder", diamonds.shows(carrier));
+                carrier.getInventory().setItem(5, new ItemStack(Items.DIAMOND, 3));
+                rule("carries diamonds | diamond finder", diamonds.shows(carrier));
+                rule("carries diamonds | iron finder", iron.shows(carrier));
+                rule("carries diamonds | untuned finder", EchoTuning.MALEKIUM.shows(carrier));
+                carrier.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.MALEKIUM_HELMET.get()));
+                rule("carries diamonds, wears Malekium helmet | diamond finder", diamonds.shows(carrier));
+                carrier.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+                rule("carries diamonds, wears iron helmet | diamond finder", diamonds.shows(carrier));
+                carrier.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+
+                ItemStack bundle = new ItemStack(Items.BUNDLE);
+                bundle.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(List.of(new ItemStack(Items.DIAMOND))));
+                ItemStack box = new ItemStack(Items.SHULKER_BOX);
+                box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND))));
+                ItemStack boxWithBundle = new ItemStack(Items.SHULKER_BOX);
+                boxWithBundle.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(bundle.copy())));
+                carrier.getInventory().clearContent();
+                carrier.getInventory().setItem(0, bundle);
+                rule("diamond in a bundle | diamond finder", diamonds.shows(carrier));
+                carrier.getInventory().setItem(0, box);
+                rule("diamond in a shulker box | diamond finder", diamonds.shows(carrier));
+                carrier.getInventory().setItem(0, boxWithBundle);
+                rule("diamond in a bundle in a shulker box | diamond finder", diamonds.shows(carrier));
+                carrier.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.MALEKIUM_HELMET.get()));
+                rule("diamond in a bundle, wears Malekium helmet | diamond finder", diamonds.shows(carrier));
+                carrier.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+
+                carrier.getInventory().setItem(0, new ItemStack(Items.IRON_INGOT));
+                rule("carries iron ingots | finder tuned with raw iron", iron.shows(carrier));
+                carrier.getInventory().setItem(0, new ItemStack(Items.IRON_CHESTPLATE));
+                rule("carries an iron chestplate | finder tuned with raw iron", iron.shows(carrier));
+                rule("carries an iron chestplate | iron chestplate finder", ironChest.shows(carrier));
+                carrier.getInventory().setItem(0, new ItemStack(Items.DEEPSLATE_DIAMOND_ORE));
+                rule("carries deepslate diamond ore | diamond finder", diamonds.shows(carrier));
+                carrier.getInventory().setItem(0, new ItemStack(ModItems.MALEKIUMINGOT.get()));
+                rule("carries Malekium ingots | untuned finder", EchoTuning.MALEKIUM.shows(carrier));
+                carrier.getInventory().clearContent();
+                carrier.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIAMOND));
+                rule("diamond in the off hand | diamond finder", diamonds.shows(carrier));
+                carrier.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+
+                carrier.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.MALEKIUM_CHESTPLATE.get()));
+                rule("wears Malekium chestplate | Malekium chestplate finder", malekiumChest.shows(carrier));
+                rule("wears Malekium chestplate | iron chestplate finder", ironChest.shows(carrier));
+                carrier.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.MALEKIUM_HELMET.get()));
+                rule("wears Malekium chestplate and helmet | Malekium chestplate finder", malekiumChest.shows(carrier));
+                carrier.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                carrier.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+                REPORT.append("lone player, diamond finder, carrying diamonds themselves: ");
+                player.getInventory().setItem(9, new ItemStack(Items.DIAMOND));
+                REPORT.append(diamonds.find(level, player, 3, 32)).append('\n');
+            });
+        }
+        if (ticks == ARMOR + 104) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                REPORT.append("Darkness I given for 260 ticks, a few ticks later: ").append(player.getEffect(MobEffects.DARKNESS)).append('\n');
+                player.removeEffect(MobEffects.DARKNESS);
+                player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 260, 1));
+            });
+        }
+        if (ticks == ARMOR + 108) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                REPORT.append("Darkness II given for 260 ticks, a few ticks later: ").append(player.getEffect(MobEffects.DARKNESS)).append('\n');
+                player.removeEffect(MobEffects.DARKNESS);
+                player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 260, 0));
+            });
+            for (Item item : List.of(ModItems.MALEKIUM_HELMET.get(), ModItems.MALEKIUM_CHESTPLATE.get(), ModItems.MALEKIUM_LEGGINGS.get(),
+                    ModItems.MALEKIUM_BOOTS.get())) {
+                for (Component line : new ItemStack(item).getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.NORMAL)) {
+                    REPORT.append("tooltip: ").append(line.getString()).append('\n');
+                }
+            }
+        }
+        if (ticks == ARMOR_END) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                REPORT.append("Darkness I without the helmet, a few ticks later: ").append(player.getEffect(MobEffects.DARKNESS)).append('\n');
+            });
+        }
+        if (ticks == ARMOR_END + 3) {
+            Files.writeString(minecraft.gameDirectory.toPath().resolve("selftest_report.txt"), REPORT.toString());
+            write(minecraft.gameDirectory.toPath().resolve("armor_end.png"));
             WRITER.shutdown();
             WRITER.awaitTermination(2, TimeUnit.MINUTES);
             minecraft.stop();
         }
+    }
+
+    private static void rule(String what, boolean shown) {
+        REPORT.append("rule: ").append(what).append(" -> ").append(shown ? "shown" : "hidden").append('\n');
     }
 
     private static void write(Path file) {

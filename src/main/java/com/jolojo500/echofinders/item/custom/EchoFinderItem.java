@@ -54,7 +54,7 @@ public class EchoFinderItem extends Item {
                     SoundSource.PLAYERS, 0.8F, found ? 1.1F : 0.7F);
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     found ? ModSounds.ECHO_FINDER_ANSWER.get() : SoundEvents.AMETHYST_BLOCK_CHIME,
-                    SoundSource.PLAYERS, 1.0F, found ? 1.4F : 0.6F);
+                    SoundSource.PLAYERS, 1.0F, found ? 1.0F : 0.6F);
             Component what = EchoTuning.targetName(stack);
             player.displayClientMessage(found
                     ? Component.translatable("message.jolojo500echofinders.echofinder.found", targets.size(), what, RANGE)

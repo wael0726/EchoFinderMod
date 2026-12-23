@@ -13,6 +13,7 @@ Echo Finder
 ============
 Right-click with the Echo Finder to send an echo. Every Malekium ore within 40 blocks shows up as a dot on its dial for 10 seconds.
 An Echo Calibrator (below) can tune a finder to look for something else.
+A finder also shows players who carry what it looks for, see "Players on the dial" below.
 
 - The top of the dial is the direction you are looking at, and the dots turn as you turn.
 - White dot: about your height. Yellow: above you. Orange: below you. The dot in the middle is you.
@@ -38,10 +39,32 @@ What works as a sample:
 - An ore block, or an item named after an ore: diamond, raw iron, iron ingot, coal, redstone, lapis, netherite scrap...
   The finder then shows every ore of that kind (stone and deepslate versions alike). Ores from other mods work if they
   are in the usual `c:ores/<name>` block tag.
-- A helmet: the finder then shows players wearing that kind of helmet. A Malekium helmet is refused.
+- A piece of armor (helmet, chestplate, leggings or boots): the finder then shows players wearing that exact piece.
+  The Malekium helmet is the one piece that is refused.
 - Malekium ore, raw Malekium or a Malekium ingot puts a finder back to Malekium.
 
+Players on the dial:
+
+- A finder that looks for an ore also shows players who carry it: the ore block, or the raw, ingot, gem, dust or
+  nugget form. A finder tuned to diamonds shows a player with diamonds in their inventory, as a dot like any other.
+- Bundles and shulker boxes in the inventory are searched too. Ender chests are not.
+- A player wearing a Malekium helmet hides everything they carry.
+- Armor that is worn is never hidden. A finder tuned to a Malekium chestplate shows everyone who wears one, helmet or not.
+
 The rules are in `radar/EchoTuning.java`; the time and the slots are in `block/entity/EchoCalibratorBlockEntity.java`.
+
+Malekium armor
+============
+- Knockback resistance: chestplate 15%, leggings 10%, helmet 5%, boots 5%. The full set gives 35% (netherite: 40%).
+- Leggings: faster sneaking, 65% of walking speed instead of 30%. Swift Sneak III alone gives 75%.
+- Helmet: hides what you carry from Echo Finders, and turns the Darkness effect into a short flicker.
+  Darkness of level II and up is not changed.
+- Full set: stand still for 1.5 seconds and you are camouflaged. Other players see only a faint outline of your body,
+  without armor, held items, name tag or shadow, and mobs notice you from half as far. Looking around keeps it.
+  Moving, swinging your arm or getting hurt ends it.
+
+All the numbers are constants at the top of `event/MalekiumArmorEvents.java`. The outline is drawn by
+`client/CamouflageRenderer.java`.
 
 Minecraft versions
 ============

@@ -58,6 +58,10 @@ jobs:
           ffmpeg -y -loglevel error -i clip_nothing_found.mp4 -vf "$CROP,select='not(mod(n\,3))',scale=200:200,tile=8x6" -frames:v 1 sheet_nothing_found.png
           rm -rf frames_empty
           rm -rf frames
+          ffmpeg -y -loglevel error -framerate "$(cat fps_camo.txt)" -i frames_camo/f%05d.png -r 30 -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart clip_camouflage.mp4
+          ffmpeg -y -loglevel error -i clip_camouflage.mp4 -vf "fps=20,scale=640:-2:flags=lanczos,$PAL" clip_camouflage.gif
+          ffmpeg -y -loglevel error -i clip_camouflage.mp4 -vf "select='not(mod(n\,12))',scale=320:-2,tile=6x6" -frames:v 1 sheet_camouflage.png
+          rm -rf frames_camo
           ls -la
 
       - name: Upload result
