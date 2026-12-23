@@ -2,11 +2,13 @@ package com.jolojo500.echofinders.client;
 
 import com.jolojo500.echofinders.EchoFindersMod;
 import com.jolojo500.echofinders.item.ModItems;
+import com.jolojo500.echofinders.menu.ModMenuTypes;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
@@ -27,6 +29,12 @@ public class ClientEvents {
                 return renderer;
             }
         }, ModItems.ECHO_FINDER.get());
+    }
+
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        // Which screen class shows which menu.
+        event.register(ModMenuTypes.ECHO_CALIBRATOR.get(), EchoCalibratorScreen::new);
     }
 
     @SubscribeEvent

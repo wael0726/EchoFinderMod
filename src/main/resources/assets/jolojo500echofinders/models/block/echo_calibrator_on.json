@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "jolojo500echofinders:block/echo_calibrator_top_on",
+    "side": "jolojo500echofinders:block/echo_calibrator_side_on",
+    "bottom": "jolojo500echofinders:block/echo_calibrator_bottom"
+  }
+}

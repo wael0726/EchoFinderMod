@@ -12,6 +12,7 @@ Hammer mine 3x3
 Echo Finder
 ============
 Right-click with the Echo Finder to send an echo. Every Malekium ore within 40 blocks shows up as a dot on its dial for 10 seconds.
+An Echo Calibrator (below) can tune a finder to look for something else.
 
 - The top of the dial is the direction you are looking at, and the dots turn as you turn.
 - White dot: about your height. Yellow: above you. Orange: below you. The dot in the middle is you.
@@ -19,6 +20,28 @@ Right-click with the Echo Finder to send an echo. Every Malekium ore within 40 b
 - If nothing is in range, only the echo and the middle dot show, and they fade after 3 seconds.
 - The detected blocks are listed in the block tag `jolojo500echofinders:echo_finder_targets`
   (`data/jolojo500echofinders/tags/block/echo_finder_targets.json`), so more blocks can be added without touching the code.
+
+Echo Calibrator
+============
+The Echo Calibrator tunes an Echo Finder to a sample. It is crafted from 2 amethyst shards (A), 2 Malekium ingots (M)
+and 4 cobbled deepslate (D):
+
+    A   A
+    M D M
+    D D D
+
+Right-click it and put in an Echo Finder, a sample and amethyst shards. After 5 seconds the finder is tuned to the sample
+and one shard is used up. The sample is only read, so you get it back. The finder's tooltip says what it is tuned to.
+
+What works as a sample:
+
+- An ore block, or an item named after an ore: diamond, raw iron, iron ingot, coal, redstone, lapis, netherite scrap...
+  The finder then shows every ore of that kind (stone and deepslate versions alike). Ores from other mods work if they
+  are in the usual `c:ores/<name>` block tag.
+- A helmet: the finder then shows players wearing that kind of helmet. A Malekium helmet is refused.
+- Malekium ore, raw Malekium or a Malekium ingot puts a finder back to Malekium.
+
+The rules are in `radar/EchoTuning.java`; the time and the slots are in `block/entity/EchoCalibratorBlockEntity.java`.
 
 Minecraft versions
 ============

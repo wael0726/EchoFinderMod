@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "jolojo500echofinders:block/echo_calibrator"
+    },
+    "lit=true": {
+      "model": "jolojo500echofinders:block/echo_calibrator_on"
+    }
+  }
+}
