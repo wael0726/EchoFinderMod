@@ -117,10 +117,6 @@ public class RenderSelfTest {
         if (ticks == PING + 1 || ticks == LEFT_SETUP + 21) {
             minecraft.options.keyUse.setDown(false);
         }
-        // What a left click in the air does: the vanilla swing.
-        if (ticks == PING + 150) {
-            minecraft.player.swing(InteractionHand.MAIN_HAND);
-        }
         if (ticks >= TURN_FROM && ticks < TURN_TO) {
             minecraft.player.setYRot(minecraft.player.getYRot() + 90.0F / (TURN_TO - TURN_FROM));
         }
