@@ -130,7 +130,7 @@ public final class EchoTuning {
             materials.add(path.startsWith("raw_") ? path.substring(4) : path);
             for (String material : materials) {
                 TagKey<Block> tag = oreTag("/" + material);
-                if (BuiltInRegistries.BLOCK.getTag(tag).map(blocks -> blocks.size() > 0).orElse(false)) {
+                if (BuiltInRegistries.BLOCK.getTagOrEmpty(tag).iterator().hasNext()) {
                     oreTags.add(tag);
                 }
             }
