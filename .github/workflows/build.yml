@@ -3,6 +3,37 @@ name: Render check
 on: [push]
 
 jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: ./gradlew compileJava
+      - name: Dump signatures
+        run: |
+          find build/moddev -name '*.jar' > jars.txt
+          find ~/.gradle/caches -name '*.jar' | grep -E 'net\.neoforged' >> jars.txt
+          CP=$(tr '\n' ':' < jars.txt)
+          for c in net.neoforged.neoforge.client.event.RenderHandEvent net.neoforged.neoforge.client.event.RenderArmEvent net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.player.AbstractClientPlayer net.minecraft.client.player.LocalPlayer net.minecraft.client.renderer.entity.EntityRenderDispatcher net.minecraft.world.entity.player.PlayerSkin net.minecraft.client.entity.ClientAvatarEntity; do
+            echo "======== $c"; javap -protected -cp "$CP" "$c" 2>&1 || true
+          done > api.txt
+          echo "======== BYTECODE ItemInHandRenderer" >> api.txt
+          javap -c -p -cp "$CP" net.minecraft.client.renderer.ItemInHandRenderer >> api.txt 2>&1 || true
+          echo "======== BYTECODE ClientHooks" >> api.txt
+          javap -c -p -cp "$CP" net.neoforged.neoforge.client.ClientHooks | grep -n -A60 "renderSpecificFirstPersonHand\|renderSpecificFirstPersonArm" >> api.txt 2>&1 || true
+          wc -l api.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe
+          retention-days: 1
+          path: api.txt
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 25
