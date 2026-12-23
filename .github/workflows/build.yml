@@ -35,6 +35,13 @@ jobs:
         working-directory: run
         run: |
           FPS=$(cat fps.txt)
+          N=$(ls frames | wc -l)
+          frame() { printf 'frames/f%05d.png' $(( N * $1 / 1000 )); }
+          ZOOM="crop=110:110:652:262,scale=iw*6:ih*6:flags=neighbor"
+          cp "$(frame 300)" still_rest.png
+          cp "$(frame 735)" still_swing.png
+          ffmpeg -y -loglevel error -i "$(frame 300)" -vf "$ZOOM" zoom_rest.png
+          ffmpeg -y -loglevel error -i "$(frame 500)" -vf "$ZOOM" zoom_turning.png
           echo "$(ls frames | wc -l) frames, $FPS per second of game time"
           CROP="crop=300:300:554:180"
           PAL="split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5"
@@ -60,3 +67,16 @@ jobs:
             run/logs/latest.log
             run/crash-reports/
           if-no-files-found: warn
+
+  sounds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg jq
+      - run: bash ci/mix_ping_sounds.sh 1.21.1 ping_sounds
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ping_sounds
+          retention-days: 14
+          path: ping_sounds/
