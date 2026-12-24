@@ -102,9 +102,10 @@ jobs:
         run: |
           mkdir -p run-server
           echo "eula=true" > run-server/eula.txt
-          printf '%s\n' 'online-mode=false' 'enforce-secure-profile=false' 'level-type=minecraft\:flat' 'generate-structures=false' 'difficulty=peaceful' 'spawn-animals=false' 'spawn-npcs=false' 'spawn-monsters=false' 'spawn-protection=0' 'max-tick-time=-1' 'view-distance=6' 'simulation-distance=6' 'gamemode=survival' 'motd=mptest' 'pause-when-empty-seconds=-1' > run-server/server.properties
+          printf '%s\n' 'online-mode=false' 'enforce-secure-profile=false' 'level-type=minecraft\:flat' 'generate-structures=false' 'difficulty=peaceful' 'spawn-animals=false' 'spawn-npcs=false' 'spawn-monsters=false' 'spawn-protection=0' 'max-tick-time=-1' 'view-distance=6' 'simulation-distance=6' 'gamemode=survival' 'motd=mptest' 'white-list=false' 'enforce-whitelist=false' 'pause-when-empty-seconds=-1' > run-server/server.properties
           mkdir -p run-viewer run-actor
           printf '%s\n' 'version:5023' 'onboardAccessibility:false' 'skipMultiplayerWarning:true' 'joinedFirstServer:true' 'tutorialStep:none' 'narrator:0' | tee run-viewer/options.txt > run-actor/options.txt
+          echo '[{"uuid":"1e286f74-5685-31d9-b011-f92f05bdb1aa","name":"Viewer"},{"uuid":"562a20ac-581b-3612-8ae9-702103b6379b","name":"Actor"}]' > run-server/whitelist.json
           ./gradlew runMpserver > server_console.log 2>&1 &
           for i in $(seq 1 120); do grep -q 'Done (' server_console.log && break; sleep 4; done
           grep 'Done (' server_console.log || { tail -n 120 server_console.log; exit 1; }
@@ -119,6 +120,7 @@ jobs:
           grep -E "joined the game|left the game|lost connection|Disconnect" server_console.log || true
           tail -n 25 viewer_console.log || true
           tail -n 25 actor_console.log || true
+          cat run-server/server.properties || true
           cat run-server/mp_report.txt
       - name: Make clip
         if: always()
@@ -145,6 +147,8 @@ jobs:
             run-actor/*.png
             run-actor/logs/latest.log
             run-server/mp_report.txt
+            run-server/server.properties
+            run-server/whitelist.json
             run-server/logs/latest.log
             run-*/crash-reports/
             *_console.log
