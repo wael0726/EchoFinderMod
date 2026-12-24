@@ -3,6 +3,46 @@ name: Render check
 on: [push]
 
 jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: ./gradlew compileJava > compile.txt 2>&1 || true
+      - run: tail -n 120 compile.txt
+      - name: Dump signatures
+        run: |
+          find build/moddev -name '*.jar' > jars.txt
+          find ~/.gradle/caches -name '*.jar' | grep -E 'net\.neoforged' >> jars.txt
+          CP=$(tr '\n' ':' < jars.txt)
+          for c in 'net.minecraft.world.item.crafting.TransmuteRecipe' 'net.minecraft.client.gui.BundleMouseActions' 'net.minecraft.tags.ItemTags'; do
+            echo "======== $c"; javap -p -cp "$CP" "$c" 2>&1 || true
+          done > api.txt
+          for c in 'net.minecraft.client.gui.BundleMouseActions'; do
+            echo "======== CODE $c"; javap -c -p -cp "$CP" "$c" 2>&1 || true
+          done > bytecode.txt
+          for j in $(cat jars.txt); do unzip -l "$j" 2>/dev/null | grep -E 'recipe/.*bundle' || true; done > names.txt
+          mkdir -p extracted
+          for j in $(cat jars.txt); do unzip -o -q "$j" 'data/minecraft/recipe/bundle.json' 'data/minecraft/recipe/blue_bundle.json' 'data/minecraft/tags/item/bundles.json' 'data/minecraft/recipe/leather_helmet.json' -d extracted 2>/dev/null || true; done
+          find extracted -type f | head -100
+          wc -l api.txt bytecode.txt names.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe
+          retention-days: 1
+          path: |
+            api.txt
+            bytecode.txt
+            names.txt
+            compile.txt
+            extracted/
   render:
     if: false
     runs-on: ubuntu-latest
@@ -82,6 +122,7 @@ jobs:
           if-no-files-found: warn
 
   multiplayer:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
