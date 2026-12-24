@@ -583,7 +583,7 @@ public class RenderSelfTest {
             for (Component line : minecraft.player.getMainHandItem().getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.NORMAL)) {
                 REPORT.append("bag tooltip: ").append(line.getString()).append('\n');
             }
-            write(minecraft.gameDirectory.toPath().resolve("bag_in_hand_and_hotbar.png"));
+            write(minecraft.gameDirectory.toPath().resolve("bag_in_hand_and_hotbar.png"), false);
         }
         if (ticks == BAG_END) {
             Files.writeString(minecraft.gameDirectory.toPath().resolve("selftest_report.txt"), REPORT.toString());
