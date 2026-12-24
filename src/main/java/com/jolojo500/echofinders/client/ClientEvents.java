@@ -4,9 +4,13 @@ import com.jolojo500.echofinders.EchoFindersMod;
 import com.jolojo500.echofinders.item.ModItems;
 import com.jolojo500.echofinders.menu.ModMenuTypes;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BundleItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
@@ -29,6 +33,15 @@ public class ClientEvents {
                 return renderer;
             }
         }, ModItems.ECHO_FINDER.get());
+    }
+
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        // The bag's model switches to the tied sack once something is inside, the way the vanilla bundle does.
+        // The game only knows that "filled" value for its own bundle, so it is registered again for ours.
+        event.enqueueWork(() -> ItemProperties.register(ModItems.MALEKIUM_LINED_BAG.get(),
+                ResourceLocation.withDefaultNamespace("filled"),
+                (stack, level, entity, seed) -> BundleItem.getFullnessDisplay(stack)));
     }
 
     @SubscribeEvent

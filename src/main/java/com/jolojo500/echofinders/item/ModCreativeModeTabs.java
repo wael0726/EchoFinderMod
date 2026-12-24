@@ -37,6 +37,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.MALEKIUM_BOOTS.get());
 
                         output.accept(ModItems.ECHO_FINDER.get());
+                        output.accept(ModItems.MALEKIUM_LINED_BAG.get());
                     })
                     .build());
 

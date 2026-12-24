@@ -125,16 +125,20 @@ public class MultiplayerServerTest {
             ping(viewer, actor, "diamond finder | actor carries 5 diamonds and wears the full set with the helmet");
         }
         if (t == 245) {
-            tell(viewer, "shot mp_5_finder_helmet_hides_diamonds");
+            tell(viewer, "shot mp_5_finder_shows_diamond_carrier_with_helmet");
         }
         if (t == 270) {
+            ItemStack bag = new ItemStack(ModItems.MALEKIUM_LINED_BAG.get());
+            bag.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(List.of(new ItemStack(Items.DIAMOND, 5))));
+            actor.getInventory().clearContent();
+            actor.getInventory().setItem(12, bag);
             actor.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         }
         if (t == 275) {
-            ping(viewer, actor, "diamond finder | actor carries 5 diamonds, helmet off");
+            ping(viewer, actor, "diamond finder | actor carries a Malekium lined bag with 5 diamonds in it, helmet off");
         }
         if (t == 300) {
-            tell(viewer, "shot mp_6_finder_shows_diamond_carrier");
+            tell(viewer, "shot mp_6_finder_lined_bag_hides_diamonds");
         }
         if (t == 325) {
             ItemStack bundle = new ItemStack(Items.BUNDLE);

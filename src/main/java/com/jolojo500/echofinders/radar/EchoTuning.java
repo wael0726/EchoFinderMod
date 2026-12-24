@@ -2,6 +2,7 @@ package com.jolojo500.echofinders.radar;
 
 import com.jolojo500.echofinders.component.ModDataComponents;
 import com.jolojo500.echofinders.item.ModItems;
+import com.jolojo500.echofinders.item.custom.MalekiumLinedBagItem;
 import com.jolojo500.echofinders.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -47,8 +48,8 @@ import java.util.function.Predicate;
  * </ul>
  * A finder tuned to an ore also shows players who carry it: the sample item, the ore block, or the raw, ingot,
  * gem, dust or nugget form of the same material. Bundles and shulker boxes in the inventory are searched too.
- * A player wearing a Malekium helmet hides everything they carry. Armor that is worn is never hidden, and the
- * Malekium helmet itself cannot be a sample.
+ * What is inside a Malekium lined bag stays hidden. Armor that is worn is never hidden, and the Malekium helmet
+ * cannot be a sample.
  * <p>
  * The {@code c:} tags are the ones mods share for common materials, so ores from other mods work as long as they
  * are tagged the usual way.
@@ -103,7 +104,7 @@ public final class EchoTuning {
                 }
                 return false;
             }
-            if (carried == null || hidesWhatTheyCarry(player)) {
+            if (carried == null) {
                 return false;
             }
             Inventory inventory = player.getInventory();
@@ -114,11 +115,6 @@ public final class EchoTuning {
             }
             return false;
         }
-    }
-
-    /** The Malekium helmet keeps finders from seeing what its wearer carries. */
-    public static boolean hidesWhatTheyCarry(Player player) {
-        return player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.MALEKIUM_HELMET.get());
     }
 
     /** What this finder looks for: its sample's target, or Malekium ore if it was never tuned. */
@@ -226,7 +222,10 @@ public final class EchoTuning {
         }, null);
     }
 
-    /** Whether the stack is wanted, or is a bundle or shulker box with something wanted inside. */
+    /**
+     * Whether the stack is wanted, or is a bundle or shulker box with something wanted inside.
+     * A Malekium lined bag is never opened, wherever it is.
+     */
     private static boolean holds(ItemStack stack, Predicate<ItemStack> wanted, int bagDepth) {
         if (stack.isEmpty()) {
             return false;
@@ -234,7 +233,7 @@ public final class EchoTuning {
         if (wanted.test(stack)) {
             return true;
         }
-        if (bagDepth == 0) {
+        if (bagDepth == 0 || stack.getItem() instanceof MalekiumLinedBagItem) {
             return false;
         }
         BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
