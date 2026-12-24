@@ -22,6 +22,8 @@
   "message.jolojo500echofinders.echofinder.found": "Echo: %s x %s within %s blocks",
   "message.jolojo500echofinders.echofinder.none": "No echo of %s within %s blocks",
   "message.jolojo500echofinders.camouflage": "Camouflaged",
+  "item.jolojo500echofinders.malekium_lined_bag": "Malekium Lined Bag",
+  "item.jolojo500echofinders.malekium_lined_bag.tooltip": "Echo Finders cannot see what is inside",
   "subtitles.jolojo500echofinders.echo_finder_answer": "Echo Finder answers",
 
 

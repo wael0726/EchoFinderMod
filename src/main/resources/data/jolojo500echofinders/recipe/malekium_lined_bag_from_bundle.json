@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "#minecraft:bundles",
+  "material": "jolojo500echofinders:ingot",
+  "result": {
+    "id": "jolojo500echofinders:malekium_lined_bag"
+  }
+}
