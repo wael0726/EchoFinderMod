@@ -566,9 +566,9 @@ public class RenderSelfTest {
                 }
                 player.getInventory().clearContent();
                 ItemStack filled = new ItemStack(ModItems.MALEKIUM_LINED_BAG.get());
-                filled.set(DataComponents.BUNDLE_new BundleContents(List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.DIAMOND, 5)), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.RAW_IRON, 12)))), new BundleContents(List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.DIAMOND, 5)), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.RAW_IRON, 12)))));
+                filled.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.DIAMOND, 5)), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.RAW_IRON, 12)))));
                 ItemStack plain = new ItemStack(Items.BUNDLE);
-                plain.set(DataComponents.BUNDLE_new BundleContents(List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.DIAMOND, 5)), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.RAW_IRON, 12)))), new BundleContents(List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.DIAMOND, 5)), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.RAW_IRON, 12)))));
+                plain.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.DIAMOND, 5)), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.RAW_IRON, 12)))));
                 player.setItemInHand(InteractionHand.MAIN_HAND, filled);
                 player.getInventory().setItem(1, new ItemStack(ModItems.MALEKIUM_LINED_BAG.get()));
                 player.getInventory().setItem(2, plain);
