@@ -3,7 +3,10 @@ package com.jolojo500.echofinders.item;
 import com.jolojo500.echofinders.EchoFindersMod;
 import com.jolojo500.echofinders.item.custom.EchoFinderItem;
 import com.jolojo500.echofinders.item.custom.HammerItem;
+import com.jolojo500.echofinders.item.custom.MalekiumLinedBagItem;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.BundleContents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -64,5 +67,10 @@ public class ModItems {
     public static final DeferredItem<EchoFinderItem> ECHO_FINDER = ITEMS.registerItem("echofinder", EchoFinderItem::new,
             new Item.Properties().stacksTo(1)
             ); //need to double check
+
+    // A bundle needs the (empty) contents component from the start, like the vanilla one.
+    public static final DeferredItem<MalekiumLinedBagItem> MALEKIUM_LINED_BAG = ITEMS.registerItem("malekium_lined_bag",
+            MalekiumLinedBagItem::new,
+            new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
 
 }

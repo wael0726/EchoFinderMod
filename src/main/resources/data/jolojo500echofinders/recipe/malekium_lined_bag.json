@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "item": "minecraft:string"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "M": {
+      "item": "jolojo500echofinders:ingot"
+    }
+  },
+  "pattern": [
+    "S",
+    "L",
+    "M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jolojo500echofinders:malekium_lined_bag"
+  }
+}

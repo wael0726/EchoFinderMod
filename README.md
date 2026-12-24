@@ -48,16 +48,23 @@ Players on the dial:
 - A finder that looks for an ore also shows players who carry it: the ore block, or the raw, ingot, gem, dust or
   nugget form. A finder tuned to diamonds shows a player with diamonds in their inventory, as a dot like any other.
 - Bundles and shulker boxes in the inventory are searched too. Ender chests are not.
-- A player wearing a Malekium helmet hides everything they carry.
-- Armor that is worn is never hidden. A finder tuned to a Malekium chestplate shows everyone who wears one, helmet or not.
+- What is inside a Malekium lined bag is hidden, also when the bag itself sits in a shulker box.
+- Armor that is worn is never hidden. A finder tuned to a Malekium chestplate shows everyone who wears one.
 
 The rules are in `radar/EchoTuning.java`; the time and the slots are in `block/entity/EchoCalibratorBlockEntity.java`.
+
+Malekium lined bag
+============
+A bundle with a Malekium lining: it holds what a bundle holds and is used the same way (right-click it onto items in
+the inventory, or items onto it). Echo Finders do not see what is inside.
+
+Recipe, top to bottom in one column: string, leather, Malekium ingot.
 
 Malekium armor
 ============
 - Knockback resistance: chestplate 15%, leggings 10%, helmet 5%, boots 5%. The full set gives 35% (netherite: 40%).
 - Leggings: faster sneaking, 65% of walking speed instead of 30%. Swift Sneak III alone gives 75%.
-- Helmet: hides what you carry from Echo Finders, and turns the Darkness effect into a short flicker.
+- Helmet: turns the Darkness effect into a short flicker.
   Darkness of level II and up is not changed.
 - Full set: stand still for 5 seconds and you are camouflaged. You fade out over the last 2 of them. Other players
   then see only a faint outline of your body, without armor, held items, name tag or shadow, and mobs notice you from
