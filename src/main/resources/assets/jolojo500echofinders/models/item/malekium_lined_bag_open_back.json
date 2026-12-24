@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/template_bundle_open_back",
+  "textures": {
+    "layer0": "jolojo500echofinders:item/malekium_lined_bag_open_back"
+  }
+}

@@ -85,6 +85,8 @@ public class RenderSelfTest {
     private static final int CAL_END = CAL_PING + 50;
     private static final int ARMOR = CAL_END;
     private static final int ARMOR_END = ARMOR + 182;
+    private static final int BAG = ARMOR_END + 3;
+    private static final int BAG_END = BAG + 50;
     private static final StringBuffer REPORT = new StringBuffer();
     private static volatile BlockPos calibratorPos;
     private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
@@ -474,6 +476,32 @@ public class RenderSelfTest {
                 rule("diamond in a bundle, wears Malekium helmet | diamond finder", diamonds.shows(carrier));
                 carrier.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
 
+                ItemStack linedBag = new ItemStack(ModItems.MALEKIUM_LINED_BAG.get());
+                linedBag.set(DataComponents.BUNDLE_CONTENTS, bundle.get(DataComponents.BUNDLE_CONTENTS));
+                ItemStack boxWithLinedBag = new ItemStack(Items.SHULKER_BOX);
+                boxWithLinedBag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(linedBag.copy())));
+                carrier.getInventory().clearContent();
+                carrier.getInventory().setItem(0, linedBag);
+                rule("diamond in a Malekium lined bag | diamond finder", diamonds.shows(carrier));
+                carrier.getInventory().setItem(0, boxWithLinedBag);
+                rule("diamond in a Malekium lined bag in a shulker box | diamond finder", diamonds.shows(carrier));
+                carrier.getInventory().setItem(0, linedBag);
+                carrier.getInventory().setItem(1, new ItemStack(Items.DIAMOND));
+                rule("diamond in a Malekium lined bag, another diamond next to it | diamond finder", diamonds.shows(carrier));
+                carrier.getInventory().clearContent();
+                REPORT.append("sample jolojo500echofinders:malekium_lined_bag -> ")
+                        .append(EchoTuning.forSample(ModItems.MALEKIUM_LINED_BAG.get()) == null ? "refused" : "accepted").append('\n');
+
+                ItemStack ingot = new ItemStack(ModItems.MALEKIUMINGOT.get());
+                REPORT.append("craft: string, leather, Malekium ingot in a column -> ").append(crafted(server, level,
+                        net.minecraft.world.item.crafting.CraftingInput.of(1, 3, List.of(new ItemStack(Items.STRING), new ItemStack(Items.LEATHER), ingot.copy())))).append('\n');
+                REPORT.append("craft: Malekium ingot, leather, string in a column (wrong order) -> ").append(crafted(server, level,
+                        net.minecraft.world.item.crafting.CraftingInput.of(1, 3, List.of(ingot.copy(), new ItemStack(Items.LEATHER), new ItemStack(Items.STRING))))).append('\n');
+                REPORT.append("craft: bundle holding a diamond, and a Malekium ingot diagonally below it -> ").append(crafted(server, level,
+                        net.minecraft.world.item.crafting.CraftingInput.of(2, 2, List.of(bundle.copy(), ItemStack.EMPTY, ItemStack.EMPTY, ingot.copy())))).append('\n');
+                REPORT.append("craft: Malekium ingot, and an empty bundle diagonally below it on the other side -> ").append(crafted(server, level,
+                        net.minecraft.world.item.crafting.CraftingInput.of(2, 2, List.of(ItemStack.EMPTY, ingot.copy(), new ItemStack(Items.BUNDLE), ItemStack.EMPTY)))).append('\n');
+
                 carrier.getInventory().setItem(0, new ItemStack(Items.IRON_INGOT));
                 rule("carries iron ingots | finder tuned with raw iron", iron.shows(carrier));
                 carrier.getInventory().setItem(0, new ItemStack(Items.IRON_CHESTPLATE));
@@ -529,10 +557,46 @@ public class RenderSelfTest {
                 REPORT.append("Darkness I without the helmet, a few ticks later: ").append(player.getEffect(MobEffects.DARKNESS)).append('\n');
             });
         }
-        if (ticks == ARMOR_END + 3) {
+        if (ticks == BAG) {
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                player.removeAllEffects();
+                for (EquipmentSlot slot : EquipmentSlot.values()) {
+                    player.setItemSlot(slot, ItemStack.EMPTY);
+                }
+                player.getInventory().clearContent();
+                ItemStack filled = new ItemStack(ModItems.MALEKIUM_LINED_BAG.get());
+                filled.set(DataComponents.BUNDLE_new BundleContents(List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.DIAMOND, 5)), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.RAW_IRON, 12)))), new BundleContents(List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.DIAMOND, 5)), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.RAW_IRON, 12)))));
+                ItemStack plain = new ItemStack(Items.BUNDLE);
+                plain.set(DataComponents.BUNDLE_new BundleContents(List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.DIAMOND, 5)), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.RAW_IRON, 12)))), new BundleContents(List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.DIAMOND, 5)), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.RAW_IRON, 12)))));
+                player.setItemInHand(InteractionHand.MAIN_HAND, filled);
+                player.getInventory().setItem(1, new ItemStack(ModItems.MALEKIUM_LINED_BAG.get()));
+                player.getInventory().setItem(2, plain);
+                player.getInventory().setItem(3, new ItemStack(Items.BUNDLE));
+                player.getInventory().setItem(5, filled.copy());
+            });
+        }
+        if (ticks == BAG + 20) {
+            net.minecraft.world.item.BundleItem.toggleSelectedItem(minecraft.player.getInventory().getItem(5), 0);
+        }
+        if (ticks == BAG + 40) {
+            for (Component line : minecraft.player.getMainHandItem().getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.NORMAL)) {
+                REPORT.append("bag tooltip: ").append(line.getString()).append('\n');
+            }
+            write(minecraft.gameDirectory.toPath().resolve("bag_in_hand_and_hotbar.png"));
+        }
+        if (ticks == BAG_END) {
             Files.writeString(minecraft.gameDirectory.toPath().resolve("selftest_report.txt"), REPORT.toString());
             write(minecraft.gameDirectory.toPath().resolve("armor_end.png"), true);
         }
+    }
+
+    private static String crafted(net.minecraft.server.MinecraftServer server, ServerLevel level, net.minecraft.world.item.crafting.CraftingInput input) {
+        return server.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level)
+                .map(recipe -> {
+                    ItemStack result = recipe.value().assemble(input);
+                    return result + " holding " + result.get(DataComponents.BUNDLE_CONTENTS) + " (recipe " + recipe.id() + ")";
+                }).orElse("no recipe");
     }
 
     private static void rule(String what, boolean shown) {
